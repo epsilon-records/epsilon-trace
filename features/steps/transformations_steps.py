@@ -362,7 +362,7 @@ def step_impl(context):
     context.up = vector(1, 1, 0)
 
 
-@then(u"t is the following 4x4 matrix")
+@then(u"t is the following 4x4 matrix:")
 def step_impl(context):
     assert context.t == matrix(
         -0.50709,

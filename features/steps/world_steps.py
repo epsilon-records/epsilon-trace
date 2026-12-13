@@ -42,7 +42,7 @@ def step_impl(context):
     context.light = point_light(point(-10, 10, -10), color(1, 1, 1))
 
 
-@given(u"s1 ← sphere() with")
+@given(u"s1 ← sphere() with:")
 def step_impl(context):
     context.s1 = sphere()
     context.s1.material.color = color(0.8, 1.0, 0.6)
@@ -50,7 +50,7 @@ def step_impl(context):
     context.s1.material.specular = 0.2
 
 
-@given(u"s2 ← sphere() with")
+@given(u"s2 ← sphere() with:")
 def step_impl(context):
     context.s2 = sphere()
     context.s2.transform = scaling(0.5, 0.5, 0.5)
@@ -275,7 +275,7 @@ def step_impl(context):
     assert context.color == color(0, 0, 0)
 
 
-@given(u"shape ← plane() with")
+@given(u"shape ← plane() with:")
 def step_impl(context):
     context.shape = plane()
     context.shape.material.reflective = 0.5
@@ -313,7 +313,7 @@ def step_impl(context):
     context.w.light = point_light(point(0, 0, 0), color(1, 1, 1))
 
 
-@given(u"lower ← plane() with")
+@given(u"lower ← plane() with:")
 def step_impl(context):
     context.lower = plane()
     context.lower.material.reflective = 1
@@ -325,7 +325,7 @@ def step_impl(context):
     context.w.objects.append(context.lower)
 
 
-@given(u"upper ← plane() with")
+@given(u"upper ← plane() with:")
 def step_impl(context):
     context.upper = plane()
     context.upper.material.reflective = 1
@@ -364,7 +364,7 @@ def step_impl(context):
     context.c = refracted_color(context.w, context.comps, 5)
 
 
-@given(u"shape has")
+@given(u"shape has:")
 def step_impl(context):
     context.shape.material.transparency = 1.0
     context.shape.material.refractive_index = 1.5
@@ -393,7 +393,7 @@ def step_impl(context):
     context.A = context.w.objects[0]
 
 
-@given(u"A has")
+@given(u"A has:")
 def step_impl(context):
     context.A.material.ambient = 1.0
     context.A.material.pattern = test_pattern()
@@ -404,7 +404,7 @@ def step_impl(context):
     context.B = context.w.objects[1]
 
 
-@given(u"B has")
+@given(u"B has:")
 def step_impl(context):
     context.B.material.transparency = 1.0
     context.B.material.refractive_index = 1.5
@@ -430,7 +430,7 @@ def step_impl(context):
     assert context.c == color(0, 0.99888, 0.04725)
 
 
-@given(u"floor ← plane() with")
+@given(u"floor ← plane() with:")
 def step_impl(context):
     context.floor = plane()
     context.floor.transform = translation(0, -1, 0)
@@ -443,7 +443,7 @@ def step_impl(context):
     context.w.objects.append(context.floor)
 
 
-@given(u"ball ← sphere() with")
+@given(u"ball ← sphere() with:")
 def step_impl(context):
     context.ball = sphere()
     context.ball.material.color = color(1, 0, 0)
@@ -471,7 +471,7 @@ def step_impl(context):
     assert context.color == color(0.93642, 0.68642, 0.68642)
 
 
-@given(u"floor2 ← plane() with")
+@given(u"floor2 ← plane() with:")
 def step_impl(context):
     context.floor2 = plane()
     context.floor2.transform = translation(0, -1, 0)
