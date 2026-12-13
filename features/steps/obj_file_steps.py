@@ -2,7 +2,7 @@ from behave import *
 from parser import parse_obj_file, obj_to_group
 from tuple import point
 
-@given(u'gibberish ← a file containing')
+@given(u'gibberish ← a file containing:')
 def step_impl(context):
     context.gibberish = context.text
 
@@ -17,7 +17,7 @@ def step_impl(context):
     assert context.parser.ignored == 5
 
 
-@given(u'file ← a file containing')
+@given(u'file ← a file containing:')
 def step_impl(context):
     context.file = context.text
 
@@ -29,22 +29,22 @@ def step_impl(context):
 
 @then(u'parser.vertices[1] = point(-1, 1, 0)')
 def step_impl(context):
-    context.parser.vertices[1] = point(-1, 1, 0)
+    assert context.parser.vertices[1] == point(-1, 1, 0)
 
 
 @then(u'parser.vertices[2] = point(-1, 0.5, 0)')
 def step_impl(context):
-    context.parser.vertices[2] = point(-1, 0.5, 0)
+    assert context.parser.vertices[2] == point(-1, 0.5, 0)
 
 
 @then(u'parser.vertices[3] = point(1, 0, 0)')
 def step_impl(context):
-    context.parser.vertices[3] = point(1, 0, 0)
+    assert context.parser.vertices[3] == point(1, 0, 0)
 
 
 @then(u'parser.vertices[4] = point(1, 1, 0)')
 def step_impl(context):
-    context.parser.vertices[4] = point(1, 1, 0)
+    assert context.parser.vertices[4] == point(1, 1, 0)
 
 
 @when(u'g ← parser.default_group')
@@ -158,3 +158,54 @@ def step_impl(context):
 def step_impl(context):
     for tri in context.parser.groups["SecondGroup"]:
         assert tri in context.g.children
+
+@then(u'parser should have {n:d} vertices')
+def step_impl(context, n):
+    assert len(context.parser.vertices) - 1 == n
+
+
+@then(u'g should have {n:d} triangles')
+def step_impl(context, n):
+    assert len(context.g) == n
+
+
+@then(u't1.p1 = parser.vertices[2]')
+def step_impl(context):
+    assert context.t1.p1 == context.parser.vertices[2]
+
+
+@then(u't1.p2 = parser.vertices[4]')
+def step_impl(context):
+    assert context.t1.p2 == context.parser.vertices[4]
+
+
+@then(u't1.p3 = parser.vertices[5]')
+def step_impl(context):
+    assert context.t1.p3 == context.parser.vertices[5]
+
+
+@then(u't2.p1 = parser.vertices[2]')
+def step_impl(context):
+    assert context.t2.p1 == context.parser.vertices[2]
+
+
+@then(u't2.p2 = parser.vertices[5]')
+def step_impl(context):
+    assert context.t2.p2 == context.parser.vertices[5]
+
+
+@then(u't2.p3 = parser.vertices[6]')
+def step_impl(context):
+    assert context.t2.p3 == context.parser.vertices[6]
+
+
+@then(u'every child of g has g as its parent')
+def step_impl(context):
+    assert len(context.g.children) > 0
+    for child in context.g.children:
+        assert child.parent is context.g
+
+
+@then(u'parser.vertices[2] = point(1, 0, 0)')
+def step_impl(context):
+    assert context.parser.vertices[2] == point(1, 0, 0)

@@ -132,3 +132,61 @@ Scenario: Converting an OBJ file to a group
 #     And t1.n2 = parser.normals[1]
 #     And t1.n3 = parser.normals[2]
 #     And t2 = t1
+
+Scenario: Vertex records with extra whitespace, alongside vt and vn records
+  Given file ← a file containing:
+    """
+    v  -1.0000 1.0000 0.0000
+    vt 0.5 0.5 0.0
+    vn 0 0 1
+    v	1	0	0  
+    """
+  When parser ← parse_obj_file(file)
+  Then parser should have 2 vertices
+    And parser.vertices[1] = point(-1, 1, 0)
+    And parser.vertices[2] = point(1, 0, 0)
+
+Scenario: Faces with texture and normal indices
+  Given file ← a file containing:
+    """
+    v -1 1 0
+    v -1 0 0
+    v 1 0 0
+    f 1/1/1 2/2/2 3/3/3 
+    """
+  When parser ← parse_obj_file(file)
+    And g ← parser.default_group
+    And t1 ← first child of g
+  Then g should have 1 triangles
+    And t1.p1 = parser.vertices[1]
+    And t1.p2 = parser.vertices[2]
+    And t1.p3 = parser.vertices[3]
+
+Scenario: Triangulating a polygon uses only that face's vertices
+  Given file ← a file containing:
+    """
+    v 9 9 9
+    v -1 1 0
+    v 9 9 9
+    v -1 0 0
+    v 1 0 0
+    v 1 1 0
+    f 2 4 5 6
+    """
+  When parser ← parse_obj_file(file)
+    And g ← parser.default_group
+    And t1 ← first child of g
+    And t2 ← second child of g
+  Then g should have 2 triangles
+    And t1.p1 = parser.vertices[2]
+    And t1.p2 = parser.vertices[4]
+    And t1.p3 = parser.vertices[5]
+    And t2.p1 = parser.vertices[2]
+    And t2.p2 = parser.vertices[5]
+    And t2.p3 = parser.vertices[6]
+
+Scenario: Converting an OBJ file to a group sets each triangle's parent
+  Given file ← the file "triangles.obj"
+    And parser ← parse_obj_file(file)
+  When g ← obj_to_group(parser)
+  Then every child of g has g as its parent
