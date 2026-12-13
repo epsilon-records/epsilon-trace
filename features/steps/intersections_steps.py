@@ -107,7 +107,7 @@ def step_impl(context):
     assert context.comps.inside == True
 
 
-@given(u"shape ← sphere() with")
+@given(u"shape ← sphere() with:")
 def step_impl(context):
     context.shape = sphere()
     context.shape.transform = translation(0, 0, 1)
@@ -129,7 +129,7 @@ def step_impl(context):
     assert context.comps.point.z > context.comps.over_point.z
 
 
-@given(u"shape ← glass_sphere() with")
+@given(u"shape ← glass_sphere() with:")
 def step_impl(context):
     context.shape = glass_sphere()
     context.shape.transform = translation(0, 0, 1)
@@ -255,21 +255,21 @@ def step_impl(context):
     assert context.i == context.i4
 
 
-@given(u"A ← glass_sphere() with")
+@given(u"A ← glass_sphere() with:")
 def step_impl(context):
     context.A = glass_sphere()
     context.A.transform = scaling(2, 2, 2)
     context.A.material.refractive_index = 1.5
 
 
-@given(u"B ← glass_sphere() with")
+@given(u"B ← glass_sphere() with:")
 def step_impl(context):
     context.B = glass_sphere()
     context.B.transform = translation(0, 0, -0.25)
     context.B.material.refractive_index = 2.0
 
 
-@given(u"C ← glass_sphere() with")
+@given(u"C ← glass_sphere() with:")
 def step_impl(context):
     context.C = glass_sphere()
     context.C.transform = translation(0, 0, 0.25)

@@ -15,7 +15,7 @@ from matrix import (
 from tuple import tuple
 
 
-@given(u"the following 4x4 matrix M")
+@given(u"the following 4x4 matrix M:")
 def step_impl(context):
     context.M = matrix(
         1, 2, 3, 4, 5.5, 6.5, 7.5, 8.5, 9, 10, 11, 12, 13.5, 14.5, 15.5, 16.5
@@ -57,7 +57,7 @@ def step_impl(context):
     assert context.M.matrix[3][2] == 15.5
 
 
-@given(u"the following 2x2 matrix M")
+@given(u"the following 2x2 matrix M:")
 def step_impl(context):
     context.M = matrix(-3, 5, 1, -2)
 
@@ -82,7 +82,7 @@ def step_impl(context):
     assert context.M.matrix[1][1] == -2
 
 
-@given(u"the following 3x3 matrix M")
+@given(u"the following 3x3 matrix M:")
 def step_impl(context):
     context.M = matrix(-3, 5, 0, 1, -2, -7, 0, 1, 1)
 
@@ -92,12 +92,12 @@ def step_impl(context):
     assert context.M.matrix[2][2] == 1
 
 
-@given(u"the following matrix A")
+@given(u"the following matrix A:")
 def step_impl(context):
     context.A = matrix(1, 2, 3, 4, 5, 6, 7, 8, 9, 8, 7, 6, 5, 4, 3, 2)
 
 
-@given(u"the following matrix B")
+@given(u"the following matrix B:")
 def step_impl(context):
     context.B = matrix(1, 2, 3, 4, 5, 6, 7, 8, 9, 8, 7, 6, 5, 4, 3, 2)
 
@@ -107,7 +107,7 @@ def step_impl(context):
     assert context.A == context.B
 
 
-@given(u"the following matrix B2")
+@given(u"the following matrix B2:")
 def step_impl(context):
     context.B2 = matrix(2, 3, 4, 5, 6, 7, 8, 9, 8, 7, 6, 5, 4, 3, 2, 1)
 
@@ -117,19 +117,19 @@ def step_impl(context):
     assert context.A != context.B2
 
 
-@given(u"the following matrix B3")
+@given(u"the following matrix B3:")
 def step_impl(context):
     context.B3 = matrix(-2, 1, 2, 3, 3, 2, 1, -1, 4, 3, 6, 5, 1, 2, 7, 8)
 
 
-@then(u"A * B3 is the following 4x4 matrix")
+@then(u"A * B3 is the following 4x4 matrix:")
 def step_impl(context):
     assert context.A * context.B3 == matrix(
         20, 22, 50, 48, 44, 54, 114, 108, 40, 58, 110, 102, 16, 26, 46, 42
     )
 
 
-@given(u"the following matrix A2")
+@given(u"the following matrix A2:")
 def step_impl(context):
     context.A2 = matrix(1, 2, 3, 4, 2, 4, 4, 2, 8, 6, 4, 1, 0, 0, 0, 1)
 
@@ -144,7 +144,7 @@ def step_impl(context):
     assert context.A2 * context.b == tuple(18, 24, 33, 1)
 
 
-@given(u"the following matrix A3")
+@given(u"the following matrix A3:")
 def step_impl(context):
     context.A3 = matrix(0, 1, 2, 4, 1, 2, 4, 8, 2, 4, 8, 16, 4, 8, 16, 32)
 
@@ -164,12 +164,12 @@ def step_impl(context):
     assert identity_matrix() * context.a == context.a
 
 
-@given(u"the following matrix A4")
+@given(u"the following matrix A4:")
 def step_impl(context):
     context.A4 = matrix(0, 9, 3, 0, 9, 8, 0, 8, 1, 8, 5, 3, 0, 0, 5, 8)
 
 
-@then(u"transpose(A4) is the following matrix")
+@then(u"transpose(A4) is the following matrix:")
 def step_impl(context):
     assert transpose(context.A4) == matrix(
         0, 9, 1, 0, 9, 8, 8, 0, 3, 0, 5, 5, 0, 8, 3, 8
@@ -186,7 +186,7 @@ def step_impl(context):
     assert context.A5 == identity_matrix()
 
 
-@given(u"the following 2x2 matrix A6")
+@given(u"the following 2x2 matrix A6:")
 def step_impl(context):
     context.A6 = matrix(1, 5, -3, 2)
 
@@ -196,27 +196,27 @@ def step_impl(context):
     assert determinant(context.A6) == 17
 
 
-@given(u"the following 3x3 matrix A7")
+@given(u"the following 3x3 matrix A7:")
 def step_impl(context):
     context.A7 = matrix(1, 5, 0, -3, 2, 7, 0, 6, -3)
 
 
-@then(u"submatrix(A7, 0, 2) is the following 2x2 matrix")
+@then(u"submatrix(A7, 0, 2) is the following 2x2 matrix:")
 def step_impl(context):
     assert submatrix(context.A7, 0, 2) == matrix(-3, 2, 0, 6)
 
 
-@given(u"the following 4x4 matrix A8")
+@given(u"the following 4x4 matrix A8:")
 def step_impl(context):
     context.A = matrix(-6, 1, 1, 6, -8, 5, 8, 6, -1, 0, 8, 2, -7, 1, -1, 1)
 
 
-@then(u"submatrix(A8, 2, 1) is the following 3x3 matrix")
+@then(u"submatrix(A8, 2, 1) is the following 3x3 matrix:")
 def step_impl(context):
     assert submatrix(context.A, 2, 1) == matrix(-6, 1, 6, -8, 8, 6, -7, -1, 1)
 
 
-@given(u"the following 3x3 matrix A9")
+@given(u"the following 3x3 matrix A9:")
 def step_impl(context):
     context.A9 = matrix(3, 5, 0, 2, -1, -7, 6, -1, 5)
 
@@ -251,7 +251,7 @@ def step_impl(context):
     assert cofactor(context.A9, 1, 0) == -25
 
 
-@given(u"the following 3x3 matrix A10")
+@given(u"the following 3x3 matrix A10:")
 def step_impl(context):
     context.A10 = matrix(1, 2, 6, -5, 8, -4, 2, 6, 4)
 
@@ -276,7 +276,7 @@ def step_impl(context):
     assert determinant(context.A10) == -196
 
 
-@given(u"the following 4x4 matrix A11")
+@given(u"the following 4x4 matrix A11:")
 def step_impl(context):
     context.A11 = matrix(-2, -8, 3, 5, -3, 1, 7, 3, 1, 2, -9, 6, -6, 7, 7, -9)
 
@@ -306,7 +306,7 @@ def step_impl(context):
     assert determinant(context.A11) == -4071
 
 
-@given(u"the following 4x4 matrix A12")
+@given(u"the following 4x4 matrix A12:")
 def step_impl(context):
     context.A12 = matrix(6, 4, 4, 4, 5, 5, 7, 6, 4, -9, 3, -7, 9, 1, 7, -6)
 
@@ -321,7 +321,7 @@ def step_impl(context):
     assert is_invertable(context.A12) is True
 
 
-@given(u"the following 4x4 matrix A13")
+@given(u"the following 4x4 matrix A13:")
 def step_impl(context):
     context.A13 = matrix(-4, 2, -2, -3, 9, 6, 2, 6, 0, -5, 1, -5, 0, 0, 0, 0)
 
@@ -336,7 +336,7 @@ def step_impl(context):
     assert is_invertable(context.A13) is False
 
 
-@given(u"the following 4x4 matrix A14")
+@given(u"the following 4x4 matrix A14:")
 def step_impl(context):
     context.A14 = matrix(-5, 2, 6, -8, 1, -5, 1, 8, 7, 7, -6, -7, 1, -3, 7, 4)
 
@@ -371,7 +371,7 @@ def step_impl(context):
     context.B.matrix[2][3] == 105 / 532
 
 
-@then(u"B is the following 4x4 matrix")
+@then(u"B is the following 4x4 matrix:")
 def step_impl(context):
     context.B = matrix(
         0.21805,
@@ -393,12 +393,12 @@ def step_impl(context):
     )
 
 
-@given(u"the following 4x4 matrix A15")
+@given(u"the following 4x4 matrix A15:")
 def step_impl(context):
     context.A15 = matrix(8, -5, 9, 2, 7, 5, 6, 1, -6, 0, 9, 6, -3, 0, -9, -4)
 
 
-@then(u"inverse(A15) is the following 4x4 matrix")
+@then(u"inverse(A15) is the following 4x4 matrix:")
 def step_impl(context):
     assert inverse(context.A15) == matrix(
         -0.15385,
@@ -420,12 +420,12 @@ def step_impl(context):
     )
 
 
-@given(u"the following 4x4 matrix A16")
+@given(u"the following 4x4 matrix A16:")
 def step_impl(context):
     context.A16 = matrix(9, 3, 0, 9, -5, -2, -6, -3, -4, 9, 6, 4, -7, 6, 6, 2)
 
 
-@then(u"inverse(A16) is the following 4x4 matrix")
+@then(u"inverse(A16) is the following 4x4 matrix:")
 def step_impl(context):
     assert inverse(context.A16) == matrix(
         -0.04074,
@@ -447,12 +447,12 @@ def step_impl(context):
     )
 
 
-@given(u"the following 4x4 matrix A17")
+@given(u"the following 4x4 matrix A17:")
 def step_impl(context):
     context.A17 = matrix(3, -9, 7, 3, 3, -8, 2, -9, -4, 4, 4, 1, -6, 5, -1, 1)
 
 
-@given(u"the following 4x4 matrix B")
+@given(u"the following 4x4 matrix B:")
 def step_impl(context):
     context.B = matrix(8, 2, 2, 2, 3, -1, 7, 0, 7, 0, 5, 4, 6, -2, 0, 5)
 
