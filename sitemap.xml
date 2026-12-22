@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://epsilontrace.com/</loc>
+    <image:image><image:loc>https://epsilontrace.com/images/noir/last-exit.jpg</image:loc></image:image>
+    <image:image><image:loc>https://epsilontrace.com/images/noir/ghost-frequency.jpg</image:loc></image:image>
+    <image:image><image:loc>https://epsilontrace.com/images/noir/floodline.jpg</image:loc></image:image>
+    <image:image><image:loc>https://epsilontrace.com/images/noir/seed-vault.jpg</image:loc></image:image>
+    <image:image><image:loc>https://epsilontrace.com/images/noir/aphelion.jpg</image:loc></image:image>
+    <image:image><image:loc>https://epsilontrace.com/images/noir/spin-cycle.jpg</image:loc></image:image>
+    <image:image><image:loc>https://epsilontrace.com/images/noir/night-shift.jpg</image:loc></image:image>
+    <image:image><image:loc>https://epsilontrace.com/images/noir/iris-assembly.jpg</image:loc></image:image>
+    <image:image><image:loc>https://epsilontrace.com/images/noir/mirage-club.jpg</image:loc></image:image>
+    <image:image><image:loc>https://epsilontrace.com/images/noir/polar-relay.jpg</image:loc></image:image>
+    <image:image><image:loc>https://epsilontrace.com/images/folio/blue-divide.jpg</image:loc></image:image>
+    <image:image><image:loc>https://epsilontrace.com/images/folio/meridian.jpg</image:loc></image:image>
+    <image:image><image:loc>https://epsilontrace.com/images/folio/rosso.jpg</image:loc></image:image>
+    <image:image><image:loc>https://epsilontrace.com/images/folio/pressure.jpg</image:loc></image:image>
+    <image:image><image:loc>https://epsilontrace.com/images/folio/outer-mark.jpg</image:loc></image:image>
+    <image:image><image:loc>https://epsilontrace.com/images/folio/fern-house.jpg</image:loc></image:image>
+    <image:image><image:loc>https://epsilontrace.com/images/folio/westward.jpg</image:loc></image:image>
+    <image:image><image:loc>https://epsilontrace.com/images/folio/bitter-orange.jpg</image:loc></image:image>
+    <image:image><image:loc>https://epsilontrace.com/images/folio/coil.jpg</image:loc></image:image>
+    <image:image><image:loc>https://epsilontrace.com/images/folio/trade-winds.jpg</image:loc></image:image>
+  </url>
+</urlset>
