@@ -141,9 +141,32 @@ Both Python versions matched RayKit exactly on the smaller mirror, glass and tri
 
 Explore seven original Rust renders with [reproduction commands and coverage](docs/bonus/).
 
-| [Soft shadows](docs/bonus/#soft-shadows) | [Bounding boxes and hierarchies](docs/bonus/#bounding-boxes-and-hierarchies) | [Texture mapping](docs/bonus/#texture-mapping) |
-|---|---|---|
-| ![Jittered area light](docs/bonus/soft.jpg) | ![Two subdivided meshes](docs/bonus/tea.jpg) | ![UV projections](docs/bonus/projections.jpg) |
+### [Soft shadows](docs/bonus/#soft-shadows)
+
+[![Small source with hard-edged shadows](docs/bonus/compact.jpg)](docs/bonus/compact.jpg)<br>
+A compact light casts sharp shadows
+
+[![Wide regular grid with visible bands](docs/bonus/grid.jpg)](docs/bonus/grid.jpg)<br>
+Nine regular samples leave shadow bands
+
+[![Wide jittered light with smooth shadows](docs/bonus/soft.jpg)](docs/bonus/soft.jpg)<br>
+49 jittered samples soften the edges
+
+### [Bounding boxes and hierarchies](docs/bonus/#bounding-boxes-and-hierarchies)
+
+[![One thousand spheres in ten layers](docs/bonus/lattice.jpg)](docs/bonus/lattice.jpg)<br>
+A lattice of 1,000 spheres
+
+[![Two original teapot meshes on a tabletop](docs/bonus/tea.jpg)](docs/bonus/tea.jpg)<br>
+Two teapots built from subdivided meshes
+
+### [Texture mapping](docs/bonus/#texture-mapping)
+
+[![Spherical and cylindrical checks, planar floor and cube corner markers](docs/bonus/projections.jpg)](docs/bonus/projections.jpg)<br>
+Checker projections and cube alignment
+
+[![Image sphere and mirrored carved cube against a six-image sky](docs/bonus/sky.jpg)](docs/bonus/sky.jpg)<br>
+Image textures and a six-face skybox
 
 ### Earlier teapot measurements
 
