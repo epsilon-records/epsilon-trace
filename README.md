@@ -1,4 +1,4 @@
-# Ray Tracer
+# RayKit by Epsilon
 
 ![Epsilon — The Cathedral of Light, with a crystal suspended between gilded arches](docs/images/epsilon.jpg)
 

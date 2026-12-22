@@ -1,6 +1,6 @@
-# Epsilon Ray Tracer
+# RayKit
 
-> Explore 20 ray-traced works in Night Signals and Day Studies, with full-resolution images and an engine quickstart.
+> Explore 20 works rendered with RayKit, a Rust CPU ray tracer. Browse Night Signals and Day Studies in 4K or run the engine locally.
 
 ## Public pages
 

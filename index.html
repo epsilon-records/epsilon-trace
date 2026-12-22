@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Night Signals & Day Studies — Epsilon Ray Tracer</title>
+<title>Night Signals & Day Studies — RayKit</title>
 <link rel="stylesheet" href="web/style.css">
 <script defer src="web/gallery.js"></script>
 
@@ -11,22 +11,22 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180" />
 <link rel="canonical" href="https://epsilontrace.com/">
-<meta name="description" content="Explore 20 ray-traced works in Night Signals and Day Studies, with full-resolution images and an engine quickstart.">
+<meta name="description" content="Explore 20 works rendered with RayKit, a Rust CPU ray tracer. Browse Night Signals and Day Studies in 4K or run the engine locally.">
 <meta property="og:type" content="website" />
-<meta property="og:site_name" content="Epsilon Ray Tracer" />
-<meta property="og:title" content="Night Signals & Day Studies — Epsilon Ray Tracer" />
-<meta property="og:description" content="Explore 20 ray-traced works in Night Signals and Day Studies, with full-resolution images and an engine quickstart." />
+<meta property="og:site_name" content="RayKit" />
+<meta property="og:title" content="Night Signals & Day Studies — RayKit" />
+<meta property="og:description" content="Explore 20 works rendered with RayKit, a Rust CPU ray tracer. Browse Night Signals and Day Studies in 4K or run the engine locally." />
 <meta property="og:url" content="https://epsilontrace.com/" />
 <meta property="og:image" content="https://epsilontrace.com/docs/images/noir/last-exit-hd.jpg" />
 <meta property="og:image:width" content="1920" />
 <meta property="og:image:height" content="1080" />
 <meta property="og:image:alt" content="A red coupe waits at the last fuel stop under a striped sunset." />
 <meta name="twitter:card" content="summary_large_image" />
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "url": "https://epsilontrace.com/", "name": "Epsilon Ray Tracer", "mainEntity": {"@type": "ImageGallery", "name": "Night Signals & Day Studies", "url": "https://epsilontrace.com/#gallery", "image": "https://epsilontrace.com/docs/images/noir/last-exit-hd.jpg"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "url": "https://epsilontrace.com/", "name": "RayKit", "mainEntity": {"@type": "ImageGallery", "name": "Night Signals & Day Studies", "url": "https://epsilontrace.com/#gallery", "image": "https://epsilontrace.com/docs/images/noir/last-exit-hd.jpg"}}</script>
 </head>
 <body>
 <header>
-<a class="brand" href="#gallery"><svg width="36" height="32" viewBox="0 0 36 32" fill="#ff613b" aria-hidden="true"><path d="M8 2h28l-5 7H3zm-4 11h23l-5 7H0zm0 11h26l-5 7H0z"/></svg>Epsilon Ray Tracer</a>
+<a class="brand" href="#gallery"><svg width="36" height="32" viewBox="0 0 36 32" fill="#ff613b" aria-hidden="true"><path d="M8 2h28l-5 7H3zm-4 11h23l-5 7H0zm0 11h26l-5 7H0z"/></svg><strong>RayKit <small>by Epsilon</small></strong></a>
 <nav><a href="#gallery">Gallery</a><a href="#engine">Engine</a><a href="#start">Quickstart</a></nav>
 <a href="https://github.com/epsilon-records/epsilon-trace">GitHub ↗</a>
 </header>
@@ -127,8 +127,8 @@
 </div>
 </section>
 </div>
-<section id="engine"><small>Under the hood</small><h2>Epsilon Ray Tracer</h2>
-<p>A CPU ray tracer written in Rust. Epsilon began as a Python study of Jamis Buck’s <cite>The Ray Tracer Challenge</cite>. Each scene starts with geometry, from the teeth on a dial to the sweep of a radio dish.</p>
+<section id="engine"><small>Under the hood</small><h2>RayKit</h2>
+<p>A CPU ray tracer written in Rust. RayKit began as a Python study of Jamis Buck’s <cite>The Ray Tracer Challenge</cite>. Each scene starts with geometry, from the teeth on a dial to the sweep of a radio dish.</p>
 <div class="facts"><article><h3>Light</h3>Day Studies samples the sky and reflected sunlight in nine scenes. Blue Divide uses layered ridges and mist.</article>
 <article><h3>Geometry</h3>A bounding volume hierarchy skips distant geometry while worker threads render the frame in parallel.</article>
 <article><h3>Output</h3>Both series use native JPEG encoding at quality 98. Meridian uses nine camera samples per pixel and the other studies use four.</article></div></section>

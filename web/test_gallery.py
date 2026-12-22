@@ -6,6 +6,7 @@ from playwright.sync_api import expect, sync_playwright
 
 def check(page):
     page.goto((Path(__file__).resolve().parents[1] / "index.html").as_uri())
+    expect(page.locator("header .brand")).to_have_text("RayKit by Epsilon")
     frames = page.locator(".works a")
     for section in ("night-signals", "day-studies"):
         expect(page.locator(f"#{section} .works a")).to_have_count(10)
