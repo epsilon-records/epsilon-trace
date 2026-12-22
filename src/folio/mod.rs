@@ -1,3 +1,4 @@
+mod light;
 use super::*;
 use jpeg_encoder::{ColorType, Encoder, SamplingFactor};
 fn hash(mut a: u32) -> f64 {
@@ -63,6 +64,7 @@ pub fn run() {
     let n: usize = a[3].parse().unwrap();
     let h = w * 9 / 16;
     let set = scene(id);
+    let cache = (id != 0).then(|| light::Cache::build(&set, w, h));
     let mut data = vec![0; w * h * 3];
     data.par_chunks_mut(3).enumerate().for_each(|(i, p)| {
         let mut c = V::ZERO;
@@ -71,12 +73,21 @@ pub fn run() {
             let y = 0.28125 - ((i / w) as f64 + ((j / n) as f64 + 0.5) / n as f64) / w as f64;
             c += match id {
                 0 => dawn(x, y),
-                _ => set.trace(
-                    set.cam
-                        .ray(w, h, (x + 0.5) * w as f64, (0.28125 - y) * w as f64),
-                    2,
-                    (j as f64 + 0.5) / (n * n) as f64,
-                ),
+                _ => {
+                    let s = (j as f64 + 0.5) / (n * n) as f64;
+                    let pin = set
+                        .cam
+                        .ray(w, h, (x + 0.5) * w as f64, (0.28125 - y) * w as f64);
+                    let ray = light::lens(
+                        &set.cam,
+                        pin,
+                        s,
+                        hash(i as u32) + j as f64 * 0.61803399,
+                        set.radius,
+                    );
+                    set.trace(ray, 2, s, Some((cache.as_ref().unwrap(), i % w, i / w)))
+                        * (1. + x * x + y * y).powi(-2)
+                }
             };
         }
         p.copy_from_slice(&(c / (n * n) as f64).to_array().map(curve));
@@ -88,17 +99,19 @@ pub fn run() {
     validate_jpeg(&std::fs::read(&a[4]).unwrap(), w as u16, h as u16).unwrap()
 }
 
-fn brdf(color: V, rough: f64, n: V, l: V, eye: V) -> V {
+fn brdf(color: V, rough: f64, n: V, l: V, eye: V, f0: V) -> V {
     let h = (eye + l).normalize_or_zero();
     let a = rough.powi(4);
     let nl = n.dot(l).max(0.);
     let nv = n.dot(eye).max(0.0001);
     let g = |x: f64| 2. * x / (x + (a + (1. - a) * x * x).sqrt());
     let d = a / (1. + (a - 1.) * n.dot(h).max(0.).powi(2)).powi(2);
-    let f = 0.04 + 0.96 * (1. - eye.dot(h).clamp(0., 1.)).powi(5);
-    (color * (1. - f) * nl + V::splat(d * f * g(nv) * g(nl) / (4. * nv))) / std::f64::consts::PI
+    let f = f0 + (V::ONE - f0) * (1. - eye.dot(h).clamp(0., 1.)).powi(5);
+    (color * (1. - f) * nl + d * f * g(nv) * g(nl) / (4. * nv)) / std::f64::consts::PI
 }
 struct Set {
+    id: usize,
+    radius: f64,
     still: bool,
     w: World,
     cam: Camera,
@@ -106,7 +119,7 @@ struct Set {
     fog: f64,
 }
 impl Set {
-    fn trace(&self, r: Ray, depth: u8, s: f64) -> V {
+    fn closest(&self, r: Ray) -> Option<Hit> {
         let mut best = None;
         let mut hits = vec![];
         self.w.visit(r, f64::INFINITY, |id| {
@@ -117,10 +130,36 @@ impl Set {
             }
             false
         });
-        let sky = v(0.46, 0.61, 0.81);
-        let Some(h) = best else {
-            return sky * (1. - r.d.y * 0.68)
-                + v(1., 0.74, 0.46) * 3. * r.d.dot(self.sun).max(0.).powi(16);
+        best
+    }
+    fn power(&self) -> V {
+        match self.id {
+            6 | 9 => v(6., 3.1, 1.35),
+            1 | 7 => v(6., 4.7, 3.2),
+            _ => v(4., 3.45, 2.7),
+        }
+    }
+    fn sky(&self, d: V) -> V {
+        let high = match self.id {
+            6 | 9 => v(0.16, 0.27, 0.47),
+            _ => v(0.18, 0.36, 0.69),
+        };
+        let low = match self.id {
+            6 | 9 => v(1.3, 0.62, 0.29),
+            _ => v(0.79, 0.87, 0.98),
+        };
+        let sky = high.lerp(low, (-5. * d.y.max(0.)).exp());
+        let clouds = cloud(d.x * 3. + d.z * 5., d.y * 18.);
+        sky * (0.62 + clouds * 0.53) + self.power() * 0.43 * d.dot(self.sun).max(0.).powi(32)
+    }
+    fn trace(&self, r: Ray, depth: u8, s: f64, cache: Option<(&light::Cache, usize, usize)>) -> V {
+        let Some(h) = self.closest(r) else {
+            return self.sky(r.d);
+        };
+        let sky = if self.id == 6 || self.id == 9 {
+            v(1.05, 0.54, 0.27)
+        } else {
+            v(0.46, 0.61, 0.81)
         };
         let m = self.w.objects[h.id].material;
         let (mut n, b) = h.facing(r);
@@ -143,39 +182,32 @@ impl Set {
             }
         }
         let l = (self.sun + v(s - 0.5, (s * 7.).fract() - 0.5, 0.) * 0.014).normalize();
-        let mut c = albedo * sky * (0.28 + 0.2 * n.y);
-        if self.still {
-            c *= 0.88;
-            let radius = 0.56;
-            let mut occlusion = 0.;
-            for j in 0..8 {
-                let a = j as f64 * 2.4;
-                let d = (n + v(a.sin(), (a * 3.).sin(), a.cos()) * 0.71).normalize();
-                if self.w.shadow(Ray { o: p, d }, radius) {
-                    occlusion += 0.1;
-                }
-            }
-            c *= 1. - occlusion;
-        } else if depth == 2 && self.w.shadow(Ray { o: p, d: n }, 0.55) {
-            c *= 0.46;
-        }
+        let metal = match self.id {
+            8 if m.mirror > 0. => 1.,
+            3 if m.mirror > 0. => 0.78,
+            2 if m.mirror >= 0.6 => 0.9,
+            _ => 0.,
+        };
+        let diffuse = albedo.min(V::ONE) * (1. - metal);
+        let ambient = cache.map_or(V::ZERO, |(grid, x, y)| grid.sample(x, y, n, h.t));
+        let mut c = ambient * diffuse * 0.96;
+        let rough = if self.still { 0.51 } else { m.shine };
+        let f0 = V::splat(0.04).lerp(albedo.min(V::ONE), metal);
         if n.dot(l) > 0. && !self.w.shadow(Ray { o: p, d: l }, 1000.) {
-            c += brdf(albedo, if self.still { 0.51 } else { m.shine }, n, l, -r.d)
-                * v(4., 3.45, 2.7);
+            c += brdf(diffuse, rough, n, l, -r.d, f0) * self.power();
         }
         if !self.still && depth > 0 && m.mirror > 0. {
-            let f = m.mirror + (1. - m.mirror) * (1. + n.dot(r.d)).powi(5);
-            c = c.lerp(
-                self.trace(
-                    Ray {
-                        o: p,
-                        d: r.d.reflect(n),
-                    },
-                    depth - 1,
-                    s,
-                ),
-                f,
+            let f = f0 + (V::ONE - f0) * (1. + n.dot(r.d).min(0.)).powi(5);
+            let reflection = self.trace(
+                Ray {
+                    o: p,
+                    d: r.d.reflect(n),
+                },
+                depth - 1,
+                s,
+                None,
             );
+            c += reflection * f;
         }
         sky.lerp(c, (-h.t * self.fog).exp())
     }
@@ -491,6 +523,12 @@ fn scene(id: usize) -> Set {
     }
     w.accelerate();
     Set {
+        id,
+        radius: match id {
+            7 => 0.006,
+            2 | 5 | 8 => 0.005,
+            _ => 0.003,
+        },
         w,
         cam: Camera {
             eye,
@@ -509,9 +547,9 @@ mod tests {
     fn reciprocity() {
         let a = v(0., 0.8, 0.6);
         let b = V::Y;
-        let eval = |l: V, e| brdf(V::ONE, 0.5, b, l, e) / l.y;
+        let eval = |l: V, e| brdf(V::ONE, 0.5, b, l, e, V::splat(0.04)) / l.y;
         assert!((eval(a, b) - eval(b, a)).length() < 1e-10);
-        assert_eq!(brdf(V::ONE, 0.5, b, -b, b), V::ZERO);
+        assert_eq!(brdf(V::ONE, 0.5, b, -b, b, V::splat(0.04)), V::ZERO);
     }
     #[test]
     fn furnace_normal() {
@@ -519,7 +557,15 @@ mod tests {
             let sum: f64 = (0..10000)
                 .map(|i| {
                     let y = (i as f64 + 0.5) / 10000.;
-                    brdf(V::ONE, r, V::Y, v((1. - y * y).sqrt(), y, 0.), V::Y).x
+                    brdf(
+                        V::ONE,
+                        r,
+                        V::Y,
+                        v((1. - y * y).sqrt(), y, 0.),
+                        V::Y,
+                        V::splat(0.04),
+                    )
+                    .x
                 })
                 .sum();
             assert!((0.94..=1.).contains(&(sum * std::f64::consts::TAU / 10000.)));
