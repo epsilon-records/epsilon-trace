@@ -8,6 +8,11 @@ A native Rust renderer built from a Python implementation of Jamis Buck’s *The
 
 ## Night Signals
 
+~~~sh
+git clone https://github.com/epsilon-records/epsilon-trace.git
+cd epsilon-trace
+~~~
+
 [Open the gallery](index.html) after cloning, or run `python3 -m http.server 8000 --bind 127.0.0.1` from the repository root and visit <http://127.0.0.1:8000/>. Choose a preview below for the 3840 × 2160 original. [Scene notes and reproduction commands](docs/noir.md) · [Static site files](web/README.md)
 
 | Night Signals | 4K gallery |

@@ -11,7 +11,7 @@
 <header>
 <a class="brand" href="#gallery"><svg width="36" height="32" viewBox="0 0 36 32" fill="#ff613b" aria-hidden="true"><path d="M8 2h28l-5 7H3zm-4 11h23l-5 7H0zm0 11h26l-5 7H0z"/></svg>Epsilon Ray Tracer</a>
 <nav><a href="#gallery">Gallery</a><a href="#engine">Engine</a><a href="#start">Quickstart</a></nav>
-<a href="https://github.com/epsilon-records/epsilon-ray-tracer">GitHub ↗</a>
+<a href="https://github.com/epsilon-records/epsilon-trace">GitHub ↗</a>
 </header>
 <main>
 <section id="gallery" aria-label="Night Signals gallery">
@@ -39,8 +39,10 @@
 <article><h3>Geometry</h3>A bounding volume hierarchy skips distant geometry while worker threads render the frame in parallel.</article>
 <article><h3>Output</h3>Four samples per pixel, four levels of recursion and native JPEG encoding at quality 98 for all ten originals.</article></div></section>
 <section id="start"><small>Quickstart</small><h2>Render Last Exit</h2>
-<p>Clone the <a href="https://github.com/epsilon-records/epsilon-ray-tracer">repository</a> and install stable Rust. Run this command from the project root for a 960 × 540 preview.</p>
-<pre><code>cargo run --locked --release -- render last-exit --width 960 --height 540 --samples 4 --depth 4 --gamma --tone --quality 98 --output last-exit.preview.jpg</code></pre>
+<p>Install stable Rust and clone the <a href="https://github.com/epsilon-records/epsilon-trace">repository</a>. Run these commands for a 960 × 540 preview.</p>
+<pre><code>git clone https://github.com/epsilon-records/epsilon-trace.git
+cd epsilon-trace
+cargo run --locked --release -- render last-exit --width 960 --height 540 --samples 4 --depth 4 --gamma --tone --quality 98 --output last-exit.preview.jpg</code></pre>
 </section>
 </main>
 <footer>© 2020 Nate Houk &nbsp; · &nbsp; Source-available under the <a href="LICENSE">MIT + NO CLAUDE License (MITNC-1.0)</a> &nbsp; · &nbsp; <a href="web/fonts/OFL.txt">Barlow font license</a></footer>
