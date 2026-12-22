@@ -2,6 +2,18 @@
 //! argument writes half- and quarter-size JPEG previews for the web.
 use jpeg_encoder::{ColorType, Encoder, SamplingFactor};
 use ray_tracer::noir::TITLES;
+const DAY: [(&str, &str); 10] = [
+    ("blue-divide", "Blue Divide"),
+    ("meridian", "Meridian"),
+    ("rosso", "Rosso"),
+    ("pressure", "Pressure"),
+    ("outer-mark", "Outer Mark"),
+    ("fern-house", "Fern House"),
+    ("westward", "Westward"),
+    ("bitter-orange", "Bitter Orange"),
+    ("coil", "Coil"),
+    ("trade-winds", "Trade Winds"),
+];
 use std::{env, fs, path::Path};
 
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
@@ -25,10 +37,14 @@ fn main() -> Result<()> {
     const STRIDE: usize = W * 2 + 3 * GAP;
     const ROWS: usize = H * 5 + 6 * GAP;
     let mut sheet = vec![13; 3 * STRIDE * ROWS];
-    for (i, (name, title)) in TITLES.iter().enumerate() {
-        let path = Path::new("images/noir")
-            .join(format!("{name}.jpg"))
-            .canonicalize()?;
+    let (titles, root) = if env::args_os().nth(3).as_deref() == Some(std::ffi::OsStr::new("folio"))
+    {
+        (&DAY, "images/folio")
+    } else {
+        (&TITLES, "images/noir")
+    };
+    for (i, (name, title)) in titles.iter().enumerate() {
+        let path = Path::new(root).join(format!("{name}.jpg")).canonicalize()?;
         let data = fs::read(&path)?;
         ray_tracer::validate_jpeg(&data, 3840, 2160)?;
         let mut decoder = jpeg_decoder::Decoder::new(data.as_slice());

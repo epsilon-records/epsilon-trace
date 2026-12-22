@@ -1,1 +1,3 @@
-fn main(){ray_tracer::folio::run()}
+fn main() {
+    ray_tracer::folio::run()
+}

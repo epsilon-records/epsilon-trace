@@ -1,47 +1,504 @@
 use super::*;
-use jpeg_encoder::{Encoder,SamplingFactor,ColorType};
-fn hash(mut a:u32)->f64{
-a^=a>>16;a=a.wrapping_mul(0x7feb352d);a^=a>>15;a=a.wrapping_mul(0x846ca68b);((a^(a>>16)) as f64)/4294967296.
+use jpeg_encoder::{ColorType, Encoder, SamplingFactor};
+fn hash(mut a: u32) -> f64 {
+    a ^= a >> 16;
+    a = a.wrapping_mul(0x7feb352d);
+    a ^= a >> 15;
+    a = a.wrapping_mul(0x846ca68b);
+    ((a ^ (a >> 16)) as f64) / 4294967296.
 }
-fn noise(x:f64,y:f64)->f64{
-let k=(x.floor() as i32 as u32).wrapping_add((y.floor() as i32 as u32).wrapping_mul(65537));
-let a=x-x.floor();let b=y-y.floor();
-let row=|k:u32|hash(k)*(1.-a)+hash(k.wrapping_add(1))*a;
-row(k)*(1.-b)+row(k.wrapping_add(65537))*b
+fn noise(x: f64, y: f64) -> f64 {
+    let k = (x.floor() as i32 as u32).wrapping_add((y.floor() as i32 as u32).wrapping_mul(65537));
+    let a = x - x.floor();
+    let b = y - y.floor();
+    let row = |k: u32| hash(k) * (1. - a) + hash(k.wrapping_add(1)) * a;
+    row(k) * (1. - b) + row(k.wrapping_add(65537)) * b
 }
-fn cloud(mut x:f64,mut y:f64)->f64{
-let mut s=0.;let mut w=0.5;
-for _ in 0..9{s+=w*noise(x,y);(x,y)=(1.8*x+1.1*y,1.8*y-1.1*x);w*=0.52;}s
+fn cloud(mut x: f64, mut y: f64) -> f64 {
+    let mut s = 0.;
+    let mut w = 0.5;
+    for _ in 0..9 {
+        s += w * noise(x, y);
+        (x, y) = (1.8 * x + 1.1 * y, 1.8 * y - 1.1 * x);
+        w *= 0.52;
+    }
+    s
 }
-fn dawn(x:f64,y:f64)->V{
-let d=((x-0.21).powi(2)+(y-0.105).powi(2)).sqrt();
-let haze=cloud(x*4.,y*16.);
-let sun=v(1.,0.46,0.18);
-let mut c=v(0.35,0.51,0.72)*y.max(0.)*4.+sun*((-6.*y).exp()+0.03/(d*d+0.002)+if d<0.014{25.}else{0.})*(0.6+haze);
-for i in 0..10{
-let z=i as f64;
-let h=0.115-z*0.036+0.24*(cloud(x*3.+z*25.,z)-0.58)+0.05*(x*9.+z*3.).sin();
-let tree=0.0015*(1.+z)*noise(x*1500./(z+1.),z)*(0.65+0.35*noise(x*3300.,y*800.));
-if y<h+tree{
-let fog=(1.-z*0.099).powi(2)*(1.+(h-y)*7.)*(0.48+haze);
-c=v(0.005,0.013,0.021)*(0.6+noise(x*1200.,y*400.))+fog*(v(0.24,0.29,0.39)+sun*1.6*(-4.*d).exp());
+fn dawn(x: f64, y: f64) -> V {
+    let d = ((x - 0.21).powi(2) + (y - 0.105).powi(2)).sqrt();
+    let haze = cloud(x * 4., y * 16.);
+    let sun = v(1., 0.46, 0.18);
+    let mut c = v(0.35, 0.51, 0.72) * y.max(0.) * 4.
+        + sun
+            * ((-6. * y).exp() + 0.03 / (d * d + 0.002) + if d < 0.014 { 25. } else { 0. })
+            * (0.6 + haze);
+    for i in 0..10 {
+        let z = i as f64;
+        let h = 0.115 - z * 0.036
+            + 0.24 * (cloud(x * 3. + z * 25., z) - 0.58)
+            + 0.05 * (x * 9. + z * 3.).sin();
+        let tree = 0.0015
+            * (1. + z)
+            * noise(x * 1500. / (z + 1.), z)
+            * (0.65 + 0.35 * noise(x * 3300., y * 800.));
+        if y < h + tree {
+            let fog = (1. - z * 0.099).powi(2) * (1. + (h - y) * 7.) * (0.48 + haze);
+            c = v(0.005, 0.013, 0.021) * (0.6 + noise(x * 1200., y * 400.))
+                + fog * (v(0.24, 0.29, 0.39) + sun * 1.6 * (-4. * d).exp());
+        }
+    }
+    c
 }
-}c
+fn curve(x: f64) -> u8 {
+    (255.
+        * ((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14))
+            .clamp(0., 1.)
+            .powf(1. / 2.2))
+    .round() as u8
 }
-fn curve(x:f64)->u8{(255.*((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14)).clamp(0.,1.).powf(1./2.2)).round() as u8}
-pub fn run(){
-let a:Vec<_>=std::env::args().collect();
-let id:usize=a[1].parse().unwrap();let w:usize=a[2].parse().unwrap();let n:usize=a[3].parse().unwrap();let h=w*9/16;
-let mut data=vec![0;w*h*3];
-data.par_chunks_mut(3).enumerate().for_each(|(i,p)|{
-let mut c=V::ZERO;
-for j in 0..n*n{
-let x=((i%w)as f64+((j%n)as f64+0.5)/n as f64)/w as f64-0.5;
-let y=0.28125-((i/w)as f64+((j/n)as f64+0.5)/n as f64)/w as f64;
-c+=match id{0=>dawn(x,y),_=>unreachable!()};
+pub fn run() {
+    let a: Vec<_> = std::env::args().collect();
+    let id: usize = a[1].parse().unwrap();
+    let w: usize = a[2].parse().unwrap();
+    let n: usize = a[3].parse().unwrap();
+    let h = w * 9 / 16;
+    let set = scene(id);
+    let mut data = vec![0; w * h * 3];
+    data.par_chunks_mut(3).enumerate().for_each(|(i, p)| {
+        let mut c = V::ZERO;
+        for j in 0..n * n {
+            let x = ((i % w) as f64 + ((j % n) as f64 + 0.5) / n as f64) / w as f64 - 0.5;
+            let y = 0.28125 - ((i / w) as f64 + ((j / n) as f64 + 0.5) / n as f64) / w as f64;
+            c += match id {
+                0 => dawn(x, y),
+                _ => set.trace(
+                    set.cam
+                        .ray(w, h, (x + 0.5) * w as f64, (0.28125 - y) * w as f64),
+                    2,
+                    (j as f64 + 0.5) / (n * n) as f64,
+                ),
+            };
+        }
+        p.copy_from_slice(&(c / (n * n) as f64).to_array().map(curve));
+    });
+    let mut enc = Encoder::new_file(&a[4], 98).unwrap();
+    enc.set_sampling_factor(SamplingFactor::F_1_1);
+    enc.encode(&data, w as u16, h as u16, ColorType::Rgb)
+        .unwrap();
+    validate_jpeg(&std::fs::read(&a[4]).unwrap(), w as u16, h as u16).unwrap()
 }
-p.copy_from_slice(&(c/(n*n)as f64).to_array().map(curve));
-});
-let mut enc=Encoder::new_file(&a[4],98).unwrap();enc.set_sampling_factor(SamplingFactor::F_1_1);enc.encode(&data,w as u16,h as u16,ColorType::Rgb).unwrap();
-validate_jpeg(&std::fs::read(&a[4]).unwrap(),w as u16,h as u16).unwrap()
+
+fn brdf(color: V, rough: f64, n: V, l: V, eye: V) -> V {
+    let h = (eye + l).normalize_or_zero();
+    let a = rough.powi(4);
+    let nl = n.dot(l).max(0.);
+    let nv = n.dot(eye).max(0.0001);
+    let g = |x: f64| 2. * x / (x + (a + (1. - a) * x * x).sqrt());
+    let d = a / (1. + (a - 1.) * n.dot(h).max(0.).powi(2)).powi(2);
+    let f = 0.04 + 0.96 * (1. - eye.dot(h).clamp(0., 1.)).powi(5);
+    (color * (1. - f) * nl + V::splat(d * f * g(nv) * g(nl) / (4. * nv))) / std::f64::consts::PI
+}
+struct Set {
+    w: World,
+    cam: Camera,
+    sun: V,
+    fog: f64,
+}
+impl Set {
+    fn trace(&self, r: Ray, depth: u8, s: f64) -> V {
+        let mut best = None;
+        let mut hits = vec![];
+        self.w.visit(r, f64::INFINITY, |id| {
+            hits.clear();
+            self.w.objects[id].hits(id, r, &mut hits);
+            for h in &hits {
+                h.consider(&mut best)
+            }
+            false
+        });
+        let sky = v(0.46, 0.61, 0.81);
+        let Some(h) = best else {
+            return sky * (1. - r.d.y * 0.68)
+                + v(1., 0.74, 0.46) * 3. * r.d.dot(self.sun).max(0.).powi(16);
+        };
+        let m = self.w.objects[h.id].material;
+        let (n, b) = h.facing(r);
+        let p = r.at(h.t) + b;
+        let uv = p.x + p.z * 0.793;
+        let grain = noise(uv * 230., p.y * 310.);
+        let albedo = m.color * (0.78 + 0.23 * noise(uv * 4., p.y * 5.) + 0.22 * grain);
+        let l = (self.sun + v(s - 0.5, (s * 7.).fract() - 0.5, 0.) * 0.014).normalize();
+        let mut c = albedo * sky * (0.28 + 0.2 * n.y);
+        if depth == 2 && self.w.shadow(Ray { o: p, d: n }, 0.55) {
+            c *= 0.46;
+        }
+        if n.dot(l) > 0. && !self.w.shadow(Ray { o: p, d: l }, 1000.) {
+            c += brdf(albedo, m.shine, n, l, -r.d) * v(4., 3.45, 2.7);
+        }
+        if depth > 0 && m.mirror > 0. {
+            let f = m.mirror + (1. - m.mirror) * (1. + n.dot(r.d)).powi(5);
+            c = c.lerp(
+                self.trace(
+                    Ray {
+                        o: p,
+                        d: r.d.reflect(n),
+                    },
+                    depth - 1,
+                    s,
+                ),
+                f,
+            );
+        }
+        sky.lerp(c, (-h.t * self.fog).exp())
+    }
+}
+fn scene(id: usize) -> Set {
+    let mut w = World::default();
+    let mut eye = v(5., 3., 9.);
+    let mut target = v(0., 1., 0.);
+    let mut sun = v(-0.7, 0.5, 0.4);
+    let mut fog = 0.001;
+    let white = v(0.82, 0.76, 0.64);
+    let black = v(0.014, 0.018, 0.024);
+    let oak = v(0.36, 0.145, 0.052);
+    let gold = v(0.78, 0.26, 0.035);
+    let mut add = |shape, p, d, rot, c, m| {
+        w.add(
+            shape,
+            M::from_translation(p) * M::from_rotation_z(rot) * M::from_scale(d),
+            Material {
+                color: c,
+                mirror: m,
+                shine: if m > 0. { 0.23 } else { 0.65 },
+                ..Default::default()
+            },
+        )
+    };
+    let cube = Shape::Cube;
+    let ball = Shape::Sphere;
+    let tube = Shape::Axial {
+        cone: false,
+        min: -1.,
+        max: 1.,
+        closed: true,
+    };
+    if id != 4 {
+        add(
+            cube,
+            v(0., -0.1, 0.),
+            v(80., 0.1, 80.),
+            0.,
+            if id == 7 { oak } else { white * 0.36 },
+            if id == 2 { 0.23 } else { 0. },
+        );
+    }
+    match id {
+        1 => {
+            eye = v(3., 1.65, 7.);
+            target = v(-1., 1.5, -3.);
+            add(cube, v(0., 3., -6.), v(8., 3., 0.2), 0., white, 0.);
+            add(cube, v(0., 6., 0.), v(8., 0.1, 8.), 0., white, 0.);
+            for i in 0..28 {
+                add(
+                    cube,
+                    v(-4., 3., i as f64 * 0.46 - 6.),
+                    v(0.28, 3., 0.065),
+                    0.,
+                    oak,
+                    0.,
+                );
+            }
+            for i in 0..15 {
+                add(
+                    cube,
+                    v(2.8, i as f64 * 0.22, -i as f64 * 0.35),
+                    v(1., 0.085, 0.19),
+                    0.,
+                    white,
+                    0.,
+                );
+            }
+            add(cube, v(-1., 0.55, -2.), v(1.7, 0.09, 0.72), 0., oak, 0.);
+            for x in [-2.3, 0.3] {
+                add(cube, v(x, 0.23, -2.), v(0.07, 0.25, 0.6), 0., black, 0.);
+            }
+            add(ball, v(-1., 2.8, -5.7), v(1.45, 1.45, 0.05), 0., gold, 0.38);
+        }
+        2 => {
+            eye = v(4., 1.45, 7.);
+            target = v(0., 0.78, 0.);
+            let red = v(0.46, 0.019, 0.011);
+            add(ball, v(0., 0.69, 0.), v(2.63, 0.52, 1.09), 0., red, 0.14);
+            add(
+                ball,
+                v(-0.37, 0.93, 0.),
+                v(1.49, 0.64, 0.91),
+                0.,
+                black,
+                0.24,
+            );
+            add(ball, v(-0.41, 1.49, 0.), v(0.78, 0.1, 0.52), 0., red, 0.42);
+            for x in [-1.57, 1.57] {
+                for z in [-0.91, 0.91] {
+                    for (r, d, c, m) in [
+                        (0.48, 0., black, 0.),
+                        (0.35, 0.15, white, 0.6),
+                        (0.29, 0.18, black, 0.2),
+                        (0.09, 0.21, white, 0.7),
+                    ] {
+                        add(
+                            ball,
+                            v(x, 0.48, z * (1. + d)),
+                            v(r, r, 0.18 - d * 0.6),
+                            0.,
+                            c,
+                            m,
+                        );
+                    }
+                    for j in 0..10 {
+                        let a = j as f64 * 0.62832;
+                        add(
+                            cube,
+                            v(x + 0.16 * a.cos(), 0.48 + 0.16 * a.sin(), z * 1.29),
+                            v(0.15, 0.015, 0.014),
+                            a,
+                            white,
+                            0.5,
+                        );
+                    }
+                }
+            }
+            for z in [-0.58, 0.58] {
+                add(
+                    ball,
+                    v(2.18, 0.82, z),
+                    v(0.17, 0.078, 0.29),
+                    0.,
+                    white,
+                    0.42,
+                );
+            }
+            add(ball, v(2.52, 0.62, 0.), v(0.12, 0.16, 0.44), 0., black, 0.);
+            for i in 0..18 {
+                add(
+                    cube,
+                    v(i as f64 - 9., 2., -5.),
+                    v(0.44, 2., 0.1),
+                    0.,
+                    black,
+                    0.,
+                );
+            }
+        }
+        3 => {
+            eye = v(0., 1., 8.);
+            target = v(0., 3., -8.);
+            fog = 0.009;
+            for j in 0..9 {
+                for x in [-3., 3.] {
+                    let z = 4. - j as f64 * 3.;
+                    add(tube, v(x, 4., z), v(1.37, 4., 1.37), 0., white * 0.6, 0.32);
+                    for y in [0.4, 2., 4., 6., 7.9] {
+                        add(tube, v(x, y, z), v(1.41, 0.055, 1.41), 0., black, 0.18);
+                    }
+                    add(tube, v(x * 0.49, 3., z), v(0.11, 3., 0.11), 0., gold, 0.16);
+                    add(
+                        tube,
+                        v(x * 0.5, 6., z),
+                        v(0.12, 1.55, 0.12),
+                        1.5708,
+                        oak,
+                        0.25,
+                    );
+                }
+            }
+        }
+        4 => {
+            eye = v(8., 4., 14.);
+            target = v(0., 2.55, 0.);
+            add(
+                cube,
+                v(0., -0.15, 0.),
+                v(100., 0.1, 100.),
+                0.,
+                v(0.02, 0.18, 0.21),
+                0.38,
+            );
+            for j in 0..90 {
+                let k = j * 5;
+                add(
+                    ball,
+                    v(hash(k) * 6. - 3., -0.6, hash(k + 1) * 5. - 2.),
+                    v(1., 1. + hash(k + 2), 1.),
+                    hash(k + 3),
+                    oak * 0.38,
+                    0.,
+                );
+            }
+            for (y, r, t, c) in [
+                (2.8, 0.81, 1.9, white),
+                (4.65, 1., 0.09, black),
+                (5., 0.61, 0.34, black),
+                (5.4, 0.78, 0.1, oak),
+                (5.65, 0.12, 0.2, black),
+            ] {
+                add(tube, v(0., y, 0.), v(r, t, r), 0., c, 0.);
+            }
+            for y in [2., 3., 4.] {
+                add(cube, v(0., y, 0.8), v(0.09, 0.19, 0.05), 0., black, 0.);
+            }
+        }
+        5 => {
+            eye = v(0., 1.7, 6.);
+            target = v(0., 1.6, -6.);
+            fog = 0.013;
+            for j in 0..12 {
+                let z = 4. - j as f64 * 1.6;
+                for x in [-2.7, 2.7] {
+                    add(cube, v(x, 2., z), v(0.04, 2., 0.06), 0., black, 0.);
+                    add(
+                        cube,
+                        v(x * 0.5, 4.7, z),
+                        v(1.57, 0.05, 0.06),
+                        -x * 0.18,
+                        black,
+                        0.,
+                    );
+                    for i in 0..45 {
+                        let k = j * 500 + i * 6;
+                        add(
+                            ball,
+                            v(x * 0.79 + hash(k) - 0.5, hash(k + 1) * 2., z + hash(k + 2)),
+                            v(0.65, 0.045, 0.23),
+                            hash(k + 3) * 3.,
+                            v(0.09, 0.29, 0.04) * (0.23 + hash(k + 4)),
+                            0.04,
+                        );
+                    }
+                }
+            }
+        }
+        6 => {
+            eye = v(0., 13., 8.);
+            target = v(0., 10., -26.);
+            fog = 0.007;
+            sun = v(-1., 0.23, -0.5);
+            for j in 0..110 {
+                let x = (j % 11) as f64 * 5. - 25.;
+                let z = -((j / 11) as f64) * 6.;
+                let h = hash(j) * 24. + 3.;
+                if x.abs() < 3. || z > -8. && x.abs() < 9. {
+                    continue;
+                }
+                add(
+                    cube,
+                    v(x, h * 0.5, z),
+                    v(2., h * 0.5, 2.),
+                    0.,
+                    white * hash(j + 847),
+                    0.08,
+                );
+                for i in 1..h as usize {
+                    add(cube, v(x, i as f64, z), v(2.02, 0.3, 2.02), 0., black, 0.34);
+                }
+                add(tube, v(x, h, z), v(0.033, 2., 0.033), 0., black, 0.);
+            }
+        }
+        7 => {
+            eye = v(2., 2., 4.);
+            target = v(0., 0.66, 0.);
+            for (x, z, r) in [(-0.83, 0., 0.49), (0.1, 0.53, 0.41), (0.83, -0.17, 0.53)] {
+                add(ball, v(x, r, z), V::splat(r), 0., gold, 0.025);
+                add(tube, v(x, r * 2., z), v(0.022, 0.08, 0.022), 0.27, oak, 0.);
+                add(
+                    ball,
+                    v(x + 0.19, r * 2. + 0.08, z),
+                    v(0.24, 0.042, 0.099),
+                    0.37,
+                    v(0.05, 0.14, 0.02),
+                    0.,
+                );
+            }
+            add(cube, v(0., 2., -3.), v(9., 2., 0.1), 0., black, 0.);
+        }
+        8 => {
+            eye = v(5., 4., 9.);
+            target = v(0., 1.7, 0.);
+            for i in 0..38 {
+                let a = i as f64 * 0.165;
+                add(
+                    ball,
+                    v(1.52 * a.cos(), 0.13 + i as f64 * 0.092, 1.52 * a.sin()),
+                    v(0.57, 0.135, 0.57),
+                    a,
+                    gold,
+                    0.39,
+                );
+            }
+        }
+        9 => {
+            eye = v(2., 1., 7.);
+            target = v(0., 2., 0.);
+            fog = 0.015;
+            for i in 0..24 {
+                let x = hash(i) * 26. - 13.;
+                let z = -hash(i + 83) * 26.;
+                add(tube, v(x, 2., z), v(0.065, 2., 0.065), 0., white, 0.);
+                for j in 0..3 {
+                    let a = j as f64 * 2.0944 + x;
+                    add(
+                        ball,
+                        v(x + a.cos(), 4. + a.sin(), z),
+                        v(1.05, 0.078, 0.06),
+                        a,
+                        white,
+                        0.,
+                    );
+                }
+                add(ball, v(x, 4., z), V::splat(0.17), 0., white, 0.);
+            }
+        }
+        _ => {}
+    }
+    w.accelerate();
+    Set {
+        w,
+        cam: Camera {
+            eye,
+            target,
+            fov: 0.91,
+        },
+        sun: sun.normalize(),
+        fog,
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn reciprocity() {
+        let a = v(0., 0.8, 0.6);
+        let b = V::Y;
+        let eval = |l: V, e| brdf(V::ONE, 0.5, b, l, e) / l.y;
+        assert!((eval(a, b) - eval(b, a)).length() < 1e-10);
+        assert_eq!(brdf(V::ONE, 0.5, b, -b, b), V::ZERO);
+    }
+    #[test]
+    fn furnace_normal() {
+        for r in [0.23, 0.5, 0.9] {
+            let sum: f64 = (0..10000)
+                .map(|i| {
+                    let y = (i as f64 + 0.5) / 10000.;
+                    brdf(V::ONE, r, V::Y, v((1. - y * y).sqrt(), y, 0.), V::Y).x
+                })
+                .sum();
+            assert!((0.94..=1.).contains(&(sum * std::f64::consts::TAU / 10000.)));
+        }
+    }
+    #[test]
+    fn film_response() {
+        assert_eq!(curve(0.), 0);
+        assert_eq!(curve(1.), 231);
+        assert_eq!(curve(100.), 255);
+    }
 }
