@@ -52,10 +52,11 @@ impl Cache {
                 let (n, b) = hit.facing(r);
                 let o = r.at(hit.t) + b;
                 let mut light = V::ZERO;
-                for j in 0..16 {
+                let count = if set.id == 1 { 64 } else { 16 };
+                for j in 0..count {
                     let d = hemisphere(
                         n,
-                        (j as f64 + 0.5) / 16.,
+                        (j as f64 + 0.5) / count as f64,
                         hash(i as u32) + j as f64 * 0.61803398875,
                     );
                     let ray = Ray { o, d };
@@ -85,7 +86,7 @@ impl Cache {
                 Probe {
                     n,
                     t: hit.t,
-                    light: light / 16.,
+                    light: light / count as f64,
                 }
             })
             .collect();

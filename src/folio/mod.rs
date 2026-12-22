@@ -38,13 +38,14 @@ fn dawn(x: f64, y: f64) -> V {
         let h = 0.115 - z * 0.036
             + 0.24 * (cloud(x * 3. + z * 25., z) - 0.58)
             + 0.05 * (x * 9. + z * 3.).sin();
-        let tree = 0.0015
-            * (1. + z)
-            * noise(x * 1500. / (z + 1.), z)
-            * (0.65 + 0.35 * noise(x * 3300., y * 800.));
+        let u = x * 5300. / (z + 1.) + z * 14. + 2. * noise(x * 123., z);
+        let height = (0.0003 + 0.0013 * hash(u.floor() as i32 as u32)) * (1. + z);
+        let branch = 1. - (u.rem_euclid(1.) - 0.5).abs() * 2.;
+        let tree = height * (0.1 + 0.9 * branch) * (0.76 + 0.24 * noise(u * 14., y * 2600.));
         if y < h + tree {
             let fog = (1. - z * 0.099).powi(2) * (1. + (h - y) * 7.) * (0.48 + haze);
-            c = v(0.005, 0.013, 0.021) * (0.6 + noise(x * 1200., y * 400.))
+            c = v(0.005, 0.013, 0.021)
+                * (0.35 + noise(x * 1200., y * 800.) + cloud(x * 80., y * 120.))
                 + fog * (v(0.24, 0.29, 0.39) + sun * 1.6 * (-4. * d).exp());
         }
     }
@@ -87,6 +88,11 @@ pub fn run() {
                     );
                     set.trace(ray, 2, s, Some((cache.as_ref().unwrap(), i % w, i / w)))
                         * (1. + x * x + y * y).powi(-2)
+                        * match id {
+                            1 => 2.1,
+                            3 => 1.35,
+                            _ => 1.,
+                        }
                 }
             };
         }
@@ -166,7 +172,8 @@ impl Set {
         let p = r.at(h.t) + b;
         let uv = p.x + p.z * 0.793;
         let grain = noise(uv * 230., p.y * 310.);
-        let mut albedo = m.color * (0.78 + 0.23 * noise(uv * 4., p.y * 5.) + 0.22 * grain);
+        let mut albedo =
+            m.color * (0.86 + 0.16 * noise(uv * 4., p.y * 5. + p.z * 1.3) + 0.12 * grain);
         if self.still {
             if m.mirror == 0.025 {
                 let pores = v(
@@ -180,6 +187,64 @@ impl Set {
                 let grain = cloud(p.z * 22. + noise(p.x, p.z) * 3., p.x * 0.9);
                 albedo *= 0.07 + 0.52 * grain.powi(2);
             }
+        }
+        match self.id {
+            1 if h.id == 0 => {
+                let seam = (p.x * 0.68).rem_euclid(1.).min((p.z * 0.68).rem_euclid(1.));
+                albedo *= if seam < 0.004 {
+                    0.25
+                } else {
+                    0.78 + 0.4 * cloud(p.x * 2., p.z * 2.)
+                };
+            }
+            2 if m.mirror == 0.14 || m.mirror == 0.12 => {
+                albedo *= 0.91 + 0.18 * grain;
+                if (p.x + 0.99).abs() < 0.006 && p.z.abs() > 0.92 {
+                    albedo *= 0.14;
+                }
+            }
+            3 if h.id != 0 => {
+                albedo *= 0.69 + 0.52 * noise(uv * 55., p.y * 0.95);
+            }
+            4 if h.id == 0 => {
+                let wave = cloud(p.x * 1.1, p.z * 4.);
+                n = (n + v(
+                    0.049 * (20. / h.t).min(1.).powi(2) * (wave - 0.5),
+                    0.,
+                    0.11 * (20. / h.t).min(1.).powi(2) * (noise(p.x * 3., p.z * 16.) - 0.5),
+                ))
+                .normalize();
+                albedo *= 0.36 + wave * 0.49;
+            }
+            4 if p.y < 1.38 => {
+                albedo *= 0.34 + 0.75 * cloud(uv * 8., p.y * 12.);
+                n = (n + v(grain - 0.5, 0., noise(uv * 76., p.z * 36.) - 0.5) * 0.4).normalize();
+            }
+            5 if m.mirror == 0.04 => {
+                let q = self.w.objects[h.id].inv.transform_point3(p);
+                let vein = (q.x.abs() * 12. + q.z.abs() * 4.).fract();
+                albedo *= if q.z.abs() < 0.023 || vein < 0.055 {
+                    1.55
+                } else {
+                    0.74 + 0.33 * grain
+                };
+            }
+            6 if m.mirror == 0.34 => {
+                let u = (p.x + p.z) * 2.1;
+                if u.rem_euclid(1.) < 0.055 {
+                    albedo = V::splat(0.35);
+                } else if noise(u.floor(), p.y.round()) > 0.79 {
+                    albedo = v(0.72, 0.44, 0.19);
+                }
+            }
+            8 if h.id == 0 => {
+                albedo *= 0.58 + 0.52 * cloud(p.x, p.z);
+            }
+            9 if h.id == 0 => {
+                albedo = v(0.23, 0.19, 0.058)
+                    * (0.3 + cloud(p.x * 0.8, p.z * 2.) + 0.35 * noise(p.z * 58., p.x * 43.));
+            }
+            _ => {}
         }
         let l = (self.sun + v(s - 0.5, (s * 7.).fract() - 0.5, 0.) * 0.014).normalize();
         let metal = match self.id {
@@ -517,6 +582,232 @@ fn scene(id: usize) -> Set {
                     );
                 }
                 add(ball, v(x, 4., z), V::splat(0.17), 0., white, 0.);
+            }
+        }
+        _ => {}
+    }
+    // Small-scale fittings, with dimensions in scene metres.
+    match id {
+        1 => {
+            for i in 0..15 {
+                add(
+                    tube,
+                    v(1.86, 0.5 + i as f64 * 0.22, -i as f64 * 0.35),
+                    v(0.018, 0.48, 0.018),
+                    0.,
+                    black,
+                    0.12,
+                );
+                add(
+                    ball,
+                    v(1.86, 0.98 + i as f64 * 0.22, -i as f64 * 0.35),
+                    V::splat(0.045),
+                    0.,
+                    gold,
+                    0.4,
+                );
+            }
+            for i in 0..12 {
+                add(
+                    cube,
+                    v(-1., 0.645, -2.62 + 0.113 * i as f64),
+                    v(1.72, 0.015, 0.055),
+                    0.,
+                    oak * (0.78 + 0.3 * hash(i)),
+                    0.,
+                );
+            }
+        }
+        2 => {
+            for sign in [-1., 1.] {
+                add(
+                    ball,
+                    v(0., 0.34, sign * 0.88),
+                    v(1.23, 0.11, 0.13),
+                    0.,
+                    v(0.46, 0.019, 0.011),
+                    0.12,
+                );
+                add(
+                    ball,
+                    v(0.6, 1.08, sign * 0.92),
+                    v(0.12, 0.045, 0.17),
+                    0.,
+                    black,
+                    0.18,
+                );
+                add(
+                    ball,
+                    v(0.62, 1.12, sign * 1.08),
+                    v(0.11, 0.065, 0.17),
+                    0.,
+                    v(0.46, 0.019, 0.011),
+                    0.12,
+                );
+                add(
+                    ball,
+                    v(-0.74, 0.83, sign * 1.01),
+                    v(0.12, 0.022, 0.025),
+                    0.,
+                    black,
+                    0.15,
+                );
+                for x in [-1.57, 1.57] {
+                    for i in 0..5 {
+                        let a = i as f64 * std::f64::consts::TAU / 5.;
+                        add(
+                            ball,
+                            v(x + 0.065 * a.cos(), 0.48 + 0.065 * a.sin(), sign * 1.178),
+                            V::splat(0.017),
+                            0.,
+                            black,
+                            0.5,
+                        );
+                    }
+                }
+            }
+            for i in -7..=7 {
+                let z = i as f64 * 0.05;
+                add(
+                    cube,
+                    v(2.64 - z * z * 0.37, 0.62, z),
+                    v(0.009, 0.11 - z * z * 0.5, 0.006),
+                    0.,
+                    white,
+                    0.65,
+                );
+            }
+        }
+        3 => {
+            for i in 0..9 {
+                for x in [-1.47, 1.47] {
+                    let z = 4. - 3. * i as f64;
+                    for y in [0.35, 1.38, 1.56, 3.8, 5.75] {
+                        add(tube, v(x, y, z), v(0.165, 0.041, 0.165), 0., black, 0.45);
+                    }
+                    add(
+                        ball,
+                        v(x, 1.47, z + 0.13),
+                        v(0.118, 0.118, 0.065),
+                        0.,
+                        white,
+                        0.15,
+                    );
+                    add(
+                        cube,
+                        v(x + 0.024, 1.5, z + 0.194),
+                        v(0.004, 0.056, 0.004),
+                        -0.65,
+                        black,
+                        0.,
+                    );
+                }
+            }
+        }
+        4 => {
+            for j in 0..24 {
+                let a = j as f64 * std::f64::consts::TAU / 24.;
+                for r in [0.63, 0.94] {
+                    add(
+                        tube,
+                        v(r * a.cos(), 4.91, r * a.sin()),
+                        v(0.015, if r < 0.7 { 0.42 } else { 0.18 }, 0.015),
+                        0.,
+                        black,
+                        0.,
+                    );
+                }
+            }
+            add(tube, v(0., 5.1, 0.), v(0.97, 0.018, 0.97), 0., black, 0.);
+            for i in 0..72 {
+                let k = i * 7;
+                add(
+                    cube,
+                    v(hash(k) * 6. - 3., 0.07, hash(k + 1) * 5. - 2.),
+                    v(0.42, 0.22 + hash(k + 2) * 0.63, 0.53),
+                    hash(k + 3) * 1.6,
+                    black * (1. + hash(k + 4) * 3.),
+                    0.,
+                );
+            }
+        }
+        5 => {
+            for x in [-1.43, 1.43] {
+                add(cube, v(x, 0.19, -5.), v(0.15, 0.19, 11.), 0., oak, 0.);
+                for i in 0..55 {
+                    let z = 5. - i as f64 * 0.38;
+                    let y = 0.5 + hash(i) * 1.2;
+                    add(
+                        tube,
+                        v(x, y * 0.5, z),
+                        v(0.01, y * 0.5, 0.01),
+                        0.,
+                        v(0.07, 0.16, 0.025),
+                        0.,
+                    );
+                    for k in 0..5 {
+                        let a = k as f64 * 1.2566;
+                        add(
+                            ball,
+                            v(x + 0.056 * a.cos(), y + 0.056 * a.sin(), z),
+                            v(0.06, 0.028, 0.035),
+                            a,
+                            white,
+                            0.,
+                        );
+                    }
+                    add(ball, v(x, y, z + 0.04), V::splat(0.032), 0., gold, 0.);
+                }
+            }
+        }
+        6 => {
+            for i in 0..26 {
+                let z = -2. * i as f64;
+                for x in [-2.3, 2.3] {
+                    add(tube, v(x, 1.45, z), v(0.028, 1.45, 0.028), 0., black, 0.);
+                    add(ball, v(x, 2.91, z), v(0.19, 0.075, 0.075), 0., white, 0.);
+                }
+                add(cube, v(0., 0.005, z), v(0.05, 0.004, 0.45), 0., gold, 0.);
+            }
+        }
+        7 => {
+            for i in 0..42 {
+                let a = hash(i) * 6.28;
+                let d = 0.55 + hash(i + 89) * 0.56;
+                let r = 0.005 + hash(i + 44) * 0.019;
+                add(
+                    ball,
+                    v(d * a.cos(), 0.006, 0.55 + d * a.sin()),
+                    v(r, r * 0.53, r),
+                    0.,
+                    white,
+                    0.12,
+                );
+            }
+        }
+        8 => {
+            add(tube, v(0., 0.04, 0.), v(2.31, 0.08, 2.31), 0., black, 0.16);
+            for i in 0..38 {
+                let a = i as f64 * 0.165;
+                add(
+                    ball,
+                    v(1.52 * a.cos(), 0.13 + i as f64 * 0.092, 1.52 * a.sin()),
+                    v(0.595, 0.03, 0.595),
+                    a,
+                    white,
+                    0.58,
+                );
+            }
+        }
+        9 => {
+            for i in 0..24 {
+                let x = hash(i) * 26. - 13.;
+                let z = -hash(i + 83) * 26.;
+                add(cube, v(x, 4., z - 0.24), v(0.14, 0.13, 0.32), 0., white, 0.);
+                for y in [0.12, 0.45, 0.53] {
+                    add(tube, v(x, y, z), v(0.078, 0.036, 0.078), 0., oak, 0.);
+                }
+                add(tube, v(x, 0.045, z), v(0.32, 0.056, 0.32), 0., white, 0.);
             }
         }
         _ => {}
