@@ -6,6 +6,30 @@
 
 A native Rust renderer built from a Python implementation of Jamis Buck’s *The Ray Tracer Challenge*. The camera follows the nave past paired bronze spheres toward a refracting crystal. The arches, layered dial and orbiting beads are procedural. The floor reflects the scene through recursive rays.
 
+## Day Studies
+
+[Contact sheet](docs/day-studies.jpg) · [Scene definitions](src/folio/mod.rs) · [Rendering notes and measurements](docs/day-studies.md)
+
+**Blue Divide** | **Meridian**
+--- | ---
+[![Mist settles between ridges at sunrise.](docs/images/folio/blue-divide.jpg)](images/folio/blue-divide.jpg) | [![Slatted light crosses a gallery staircase.](docs/images/folio/meridian.jpg)](images/folio/meridian.jpg)
+
+**Rosso** | **Pressure**
+--- | ---
+[![A crimson concept coupe on a polished floor.](docs/images/folio/rosso.jpg)](images/folio/rosso.jpg) | [![Copper pipes cross a corridor of steel tanks.](docs/images/folio/pressure.jpg)](images/folio/pressure.jpg)
+
+**Outer Mark** | **Fern House**
+--- | ---
+[![A white beacon stands on an offshore rock.](docs/images/folio/outer-mark.jpg)](images/folio/outer-mark.jpg) | [![Greenery fills a pitched garden enclosure.](docs/images/folio/fern-house.jpg)](images/folio/fern-house.jpg)
+
+**Westward** | **Bitter Orange**
+--- | ---
+[![A tower canyon opens into haze.](docs/images/folio/westward.jpg)](images/folio/westward.jpg) | [![Three citrus fruits rest on wood.](docs/images/folio/bitter-orange.jpg)](images/folio/bitter-orange.jpg)
+
+**Coil** | **Trade Winds**
+--- | ---
+[![A bronze spiral rises from the plaza.](docs/images/folio/coil.jpg)](images/folio/coil.jpg) | [![Turbines recede into sea mist.](docs/images/folio/trade-winds.jpg)](images/folio/trade-winds.jpg)
+
 ## Night Signals
 
 ~~~sh

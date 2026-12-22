@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Night Signals — Epsilon Ray Tracer</title>
+<title>Night Signals & Day Studies — Epsilon Ray Tracer</title>
 <link rel="stylesheet" href="web/style.css">
 <script defer src="web/gallery.js"></script>
 </head>
@@ -14,7 +14,7 @@
 <a href="https://github.com/epsilon-records/epsilon-trace">GitHub ↗</a>
 </header>
 <main>
-<section id="gallery" aria-label="Night Signals gallery">
+<section id="gallery" aria-label="Night Signals and Day Studies gallery">
 <div class="hero">
 <div class="heading"><small>Series 01 &nbsp; / &nbsp; 10 renders</small>
 <h1>Night<br> Signals<span>.</span></h1></div>
@@ -22,6 +22,7 @@
 <div class="info"><div aria-live="polite"><h2><span id="number"></span> <strong></strong></h2><p id="caption"></p></div>
 <div class="controls"><button aria-label="Previous artwork" data-step="-1">←</button><button aria-label="Next artwork" data-step="1">→</button><button id="view">View in 4K ↗</button></div></div>
 </div>
+<div class="controls"><button id="night">01 Night Signals</button><button id="day">02 Day Studies</button></div>
 <div id="strip" aria-label="Select artwork"><a href="images/noir/last-exit.jpg" data-title="Last Exit" aria-label="1. Last Exit"><img width="960" height="540" loading="lazy" src="docs/images/noir/last-exit.jpg" alt="A red coupe waits at the last fuel stop under a striped sunset."></a>
 <a href="images/noir/ghost-frequency.jpg" data-title="Ghost Frequency" aria-label="2. Ghost Frequency"><img width="960" height="540" loading="lazy" src="docs/images/noir/ghost-frequency.jpg" alt="Twin reels turn above a glowing waveform and a bank of faders."></a>
 <a href="images/noir/floodline.jpg" data-title="Floodline" aria-label="3. Floodline"><img width="960" height="540" loading="lazy" src="docs/images/noir/floodline.jpg" alt="Train headlights cut across the water below the numbered gates."></a>
@@ -31,13 +32,23 @@
 <a href="images/noir/night-shift.jpg" data-title="Night Shift" aria-label="7. Night Shift"><img width="960" height="540" loading="lazy" src="docs/images/noir/night-shift.jpg" alt="Paper lanterns light the empty stools at a late-night noodle counter."></a>
 <a href="images/noir/iris-assembly.jpg" data-title="Iris Assembly" aria-label="8. Iris Assembly"><img width="960" height="540" loading="lazy" src="docs/images/noir/iris-assembly.jpg" alt="Two robotic arms reach toward the pupil of an enormous camera."></a>
 <a href="images/noir/mirage-club.jpg" data-title="Mirage Club" aria-label="9. Mirage Club"><img width="960" height="540" loading="lazy" src="docs/images/noir/mirage-club.jpg" alt="Striped floats drift through a neon reflection in the hotel pool."></a>
-<a href="images/noir/polar-relay.jpg" data-title="Polar Relay" aria-label="10. Polar Relay"><img width="960" height="540" loading="lazy" src="docs/images/noir/polar-relay.jpg" alt="Red dishes scan the aurora beyond a cabin on the ice."></a></div>
+<a href="images/noir/polar-relay.jpg" data-title="Polar Relay" aria-label="10. Polar Relay"><img width="960" height="540" loading="lazy" src="docs/images/noir/polar-relay.jpg" alt="Red dishes scan the aurora beyond a cabin on the ice."></a>
+<a href="images/folio/blue-divide.jpg" data-title="Blue Divide" aria-label="11. Blue Divide"><img width="960" height="540" loading="lazy" src="docs/images/folio/blue-divide.jpg" alt="Mist settles between ridges at sunrise."></a>
+<a href="images/folio/meridian.jpg" data-title="Meridian" aria-label="12. Meridian"><img width="960" height="540" loading="lazy" src="docs/images/folio/meridian.jpg" alt="Slatted light crosses a gallery staircase."></a>
+<a href="images/folio/rosso.jpg" data-title="Rosso" aria-label="13. Rosso"><img width="960" height="540" loading="lazy" src="docs/images/folio/rosso.jpg" alt="A crimson concept coupe on a polished floor."></a>
+<a href="images/folio/pressure.jpg" data-title="Pressure" aria-label="14. Pressure"><img width="960" height="540" loading="lazy" src="docs/images/folio/pressure.jpg" alt="Copper pipes cross a corridor of steel tanks."></a>
+<a href="images/folio/outer-mark.jpg" data-title="Outer Mark" aria-label="15. Outer Mark"><img width="960" height="540" loading="lazy" src="docs/images/folio/outer-mark.jpg" alt="A white beacon stands on an offshore rock."></a>
+<a href="images/folio/fern-house.jpg" data-title="Fern House" aria-label="16. Fern House"><img width="960" height="540" loading="lazy" src="docs/images/folio/fern-house.jpg" alt="Greenery fills a pitched garden enclosure."></a>
+<a href="images/folio/westward.jpg" data-title="Westward" aria-label="17. Westward"><img width="960" height="540" loading="lazy" src="docs/images/folio/westward.jpg" alt="A tower canyon opens into haze."></a>
+<a href="images/folio/bitter-orange.jpg" data-title="Bitter Orange" aria-label="18. Bitter Orange"><img width="960" height="540" loading="lazy" src="docs/images/folio/bitter-orange.jpg" alt="Three citrus fruits rest on wood."></a>
+<a href="images/folio/coil.jpg" data-title="Coil" aria-label="19. Coil"><img width="960" height="540" loading="lazy" src="docs/images/folio/coil.jpg" alt="A bronze spiral rises from the plaza."></a>
+<a href="images/folio/trade-winds.jpg" data-title="Trade Winds" aria-label="20. Trade Winds"><img width="960" height="540" loading="lazy" src="docs/images/folio/trade-winds.jpg" alt="Turbines recede into sea mist."></a></div>
 </section>
 <section id="engine"><small>Under the hood</small><h2>Epsilon Ray Tracer</h2>
 <p>A CPU ray tracer written in Rust. Epsilon began as a Python study of Jamis Buck’s <cite>The Ray Tracer Challenge</cite>. Each scene starts with geometry, from the teeth on a dial to the sweep of a radio dish.</p>
 <div class="facts"><article><h3>Light</h3>Recursive rays trace reflections and refractions. Fresnel weighting balances the two at glass surfaces.</article>
 <article><h3>Geometry</h3>A bounding volume hierarchy skips distant geometry while worker threads render the frame in parallel.</article>
-<article><h3>Output</h3>Four samples per pixel, four levels of recursion and native JPEG encoding at quality 98 for all ten originals.</article></div></section>
+<article><h3>Output</h3>Both series use four samples per pixel and native JPEG encoding at quality 98.</article></div></section>
 <section id="start"><small>Quickstart</small><h2>Render Last Exit</h2>
 <p>Install stable Rust and clone the <a href="https://github.com/epsilon-records/epsilon-trace">repository</a>. Run these commands for a 960 × 540 preview.</p>
 <pre><code>git clone https://github.com/epsilon-records/epsilon-trace.git
