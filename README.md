@@ -8,6 +8,8 @@ A native Rust renderer built from a Python implementation of Jamis Buck’s *The
 
 ## Day Studies
 
+Nine scenes use sampled sky light, a diffuse bounce and a thin lens. Blue Divide layers procedural ridges and tree silhouettes. [Compare native-resolution crops](docs/day-studies-crops.jpg).
+
 [Contact sheet](docs/day-studies.jpg) · [Scene definitions](src/folio/mod.rs) · [Rendering notes and measurements](docs/day-studies.md)
 
 **Blue Divide** | **Meridian**

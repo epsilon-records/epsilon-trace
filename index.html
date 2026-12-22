@@ -46,9 +46,9 @@
 </section>
 <section id="engine"><small>Under the hood</small><h2>Epsilon Ray Tracer</h2>
 <p>A CPU ray tracer written in Rust. Epsilon began as a Python study of Jamis Buck’s <cite>The Ray Tracer Challenge</cite>. Each scene starts with geometry, from the teeth on a dial to the sweep of a radio dish.</p>
-<div class="facts"><article><h3>Light</h3>Recursive rays trace reflections and refractions. Fresnel weighting balances the two at glass surfaces.</article>
+<div class="facts"><article><h3>Light</h3>Day Studies samples the sky and reflected sunlight in nine scenes. Blue Divide uses layered ridges and mist.</article>
 <article><h3>Geometry</h3>A bounding volume hierarchy skips distant geometry while worker threads render the frame in parallel.</article>
-<article><h3>Output</h3>Both series use four samples per pixel and native JPEG encoding at quality 98.</article></div></section>
+<article><h3>Output</h3>Both series use native JPEG encoding at quality 98. Meridian uses nine camera samples per pixel and the other studies use four.</article></div></section>
 <section id="start"><small>Quickstart</small><h2>Render Last Exit</h2>
 <p>Install stable Rust and clone the <a href="https://github.com/epsilon-records/epsilon-trace">repository</a>. Run these commands for a 960 × 540 preview.</p>
 <pre><code>git clone https://github.com/epsilon-records/epsilon-trace.git
