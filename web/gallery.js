@@ -14,13 +14,15 @@ function show(next) {
   frames[index].removeAttribute('aria-current');
   index = (next + frames.length) % frames.length;
   const frame = frames[index];
+  document.querySelector('.heading small').textContent = 'Series 0' + (index < 10 ? 1 : 2) + ' / 10 renders';
+  document.querySelector('.heading h1').innerHTML = (index < 10 ? 'Night<br> Signals' : 'Day<br> Studies') + '<span>.</span>';
   frame.setAttribute('aria-current','true');
   const {title} = frame.dataset;
   const {src, alt} = frame.firstElementChild;
   get('preview').srcset = src.replace('.jpg', '-hd.jpg') + ' 1920w, ' + src + ' 960w';
   get('preview').src = src;
   get('preview').alt = get('caption').textContent = alt;
-  get('number').textContent = String(index+1).padStart(2,'0') + ' / 10';
+  get('number').textContent = String(index%10+1).padStart(2,'0') + ' / 10';
   document.querySelector('strong').textContent = title;
   const strip = get('strip');
   strip.scrollLeft = frame.offsetLeft - strip.offsetLeft - (strip.clientWidth-frame.clientWidth)/2;
@@ -58,3 +60,5 @@ document.addEventListener('keydown', event => {
   if (frames.includes(event.target)) frames[index].focus();
 });
 show(0);
+get('night').onclick = () => show(0);
+get('day').onclick = () => show(10);

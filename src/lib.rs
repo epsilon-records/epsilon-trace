@@ -655,5 +655,6 @@ pub fn teapot(input: &str) -> Result<(World, Camera), String> {
 #[path = "../render/render_epsilon.rs"]
 pub mod epsilon;
 
+pub mod folio;
 #[cfg(test)]
 mod spec;

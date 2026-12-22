@@ -34,7 +34,7 @@ button:hover,.bar a:hover{background:#38383d}
 img{display:block;width:100%;height:auto}
 b{position:absolute;right:16px;bottom:16px;background:#101012db;padding:8px 12px}
 #strip{margin-top:3vw;display:flex;gap:1vw;overflow:auto;padding:5px;margin-inline:-5px}
-#strip a{flex:1 0 0;opacity:.65}
+#strip a{flex:0 0 9%;opacity:.65}
 #strip a:hover,#strip [aria-current]{opacity:1}
 #strip [aria-current]{outline:2px solid var(--accent);outline-offset:3px}
 .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:5%;margin-top:32px}
