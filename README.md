@@ -109,6 +109,28 @@ Both parsers handle indexed positions, normals, texture coordinates, groups, obj
 
 ## Measurement and validation
 
+### One frame from launch to file
+
+Median milliseconds across five runs after warmup on a shared four-vCPU
+Intel VM. Both scenes use 96 × 96 pixels, one sample per pixel and hard
+shadows. Python 2021 runs Nate Houk’s code at `293eee0`.
+
+| Renderer | One sphere | Three spheres |
+|---|---:|---:|
+| Python 2021 | 1,447.57 | 3,881.10 |
+| Python corrected | 1,263.07 | 4,312.71 |
+| RayKit · 1 thread | 11.73 | 21.62 |
+| RayKit · 4 threads | 13.90 | 23.25 |
+| Tachyon · 1 thread | 4.67 | 7.30 |
+| POV-Ray · 1 thread | 771.31 | 715.42 |
+
+All silhouettes matched and RGB differed by at most 1/255. Startup, file
+formats and CPU contention matter at this size. These times do not predict
+4K throughput. See [frames, variability and reproduction steps](benchmarks/)
+and [raw trials](benchmarks/results.json).
+
+### Earlier teapot measurements
+
 With the previous 240-triangle model on four DO-Premium-Intel logical CPUs, the Python teapot took 15.91 s in the final run and 34.04 s in the initial run to trace at 320 × 160. Rust took 60.86 ms on one thread and 16.88 ms on four with acceleration. These individual measurements exclude serialization. See [the run report](docs/measurements.md) for settings, limitations, timings and Epsilon feature coverage.
 
 ```sh

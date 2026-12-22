@@ -132,6 +132,23 @@
 <div class="facts"><article><h3>Light</h3>Day Studies samples the sky and reflected sunlight in nine scenes. Blue Divide uses layered ridges and mist.</article>
 <article><h3>Geometry</h3>A bounding volume hierarchy skips distant geometry while worker threads render the frame in parallel.</article>
 <article><h3>Output</h3>Both series use native JPEG encoding at quality 98. Meridian uses nine camera samples per pixel and the other studies use four.</article></div></section>
+<section id="benchmarks" aria-labelledby="bench-title">
+<small>CPU benchmarks</small><h2 id="bench-title">One frame, start to finish</h2>
+<p>We ran Nate Houk’s 2021 Python code alongside RayKit and two open-source renderers. Each traced the same two scenes at 96 × 96 with hard shadows and one sample per pixel.</p>
+<table>
+<caption>Median milliseconds from launch to file · 5 runs after warmup</caption>
+<thead><tr><th scope="col">Renderer</th><th scope="col">One sphere</th><th scope="col">Three spheres</th></tr></thead>
+<tbody>
+<tr><th scope="row">Python 2021</th><td>1,447.57</td><td>3,881.10</td></tr>
+<tr><th scope="row">Python corrected</th><td>1,263.07</td><td>4,312.71</td></tr>
+<tr><th scope="row">RayKit · 1 thread</th><td>11.73</td><td>21.62</td></tr>
+<tr><th scope="row">RayKit · 4 threads</th><td>13.90</td><td>23.25</td></tr>
+<tr><th scope="row">Tachyon · 1 thread</th><td>4.67</td><td>7.30</td></tr>
+<tr><th scope="row">POV-Ray · 1 thread</th><td>771.31</td><td>715.42</td></tr>
+</tbody></table>
+<p>Every silhouette matched. RGB values differed by at most one level out of 255. Startup, file formats and contention on the shared four-vCPU Intel host affect these small renders. Gallery renders at 4K will scale differently.</p>
+<a href="https://github.com/epsilon-records/raykit/tree/master/benchmarks">Frames, timings and methods ↗</a>
+</section>
 <section id="start"><small>Quickstart</small><h2>Render Last Exit</h2>
 <p>Install stable Rust and clone the <a href="https://github.com/epsilon-records/raykit">repository</a>. Run these commands for a 960 × 540 preview.</p>
 <pre><code>git clone https://github.com/epsilon-records/raykit.git

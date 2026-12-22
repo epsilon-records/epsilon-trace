@@ -58,3 +58,8 @@ section,#gallery,footer{padding:26px 0}
 .bar button,.bar a{padding:0 6px}
 dialog p{font-size:13px}
 }
+#benchmarks table{width:100%;max-width:42rem;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}
+#benchmarks caption{text-align:left;color:var(--accent);padding:1em 0}
+#benchmarks th,#benchmarks td{padding:.75em .25em;border-bottom:1px solid var(--rule)}
+#benchmarks th:first-child{text-align:left;width:46%}
+@media(max-width:480px){#benchmarks table{font-size:14px}}
