@@ -7,15 +7,36 @@ fn main() {
     w.lights.push((v(3., 5., 0.), V::ONE));
     for row in fs::read_to_string(&args[1]).unwrap().lines() {
         let p: Vec<f64> = row.split_whitespace().map(|x| x.parse().unwrap()).collect();
+        let (shape, transform) = if p.len() == 12 {
+            (
+                Shape::Face(ray_tracer::Triangle::new(
+                    [
+                        V::from_slice(&p),
+                        V::from_slice(&p[6..]),
+                        V::from_slice(&p[9..]),
+                    ],
+                    None,
+                )),
+                M::IDENTITY,
+            )
+        } else {
+            (Shape::Sphere, M::from_translation(V::from_slice(&p)))
+        };
         w.add(
-            Shape::Sphere,
-            M::from_translation(V::from_slice(&p)),
+            shape,
+            transform,
             Material {
                 color: V::from_slice(&p[3..]),
                 specular: 0.,
+                mirror: if p.len() == 9 { p[6] } else { 0. },
+                transparency: if p.len() == 9 { p[7] } else { 0. },
+                index: if p.len() == 9 { p[8] } else { 1. },
                 ..Default::default()
             },
         );
+    }
+    if args.get(3).is_some_and(|x| x == "tree") {
+        w.accelerate();
     }
     let cam = Camera {
         eye: V::ZERO,
