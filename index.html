@@ -128,13 +128,13 @@
 </section>
 </div>
 <section id="engine"><small>Under the hood</small><h2>RayKit</h2>
-<p>A CPU ray tracer written in Rust. RayKit began as a Python study of Jamis Buck’s <cite>The Ray Tracer Challenge</cite>. Each scene starts with geometry, from the teeth on a dial to the sweep of a radio dish.</p>
+<p>A CPU ray tracer written in Rust. Each scene starts with geometry, from the teeth on a dial to the sweep of a radio dish.</p>
+<p>RayKit was inspired by <cite>The Ray Tracer Challenge</cite> by Jamis Buck.</p>
 <div class="facts"><article><h3>Light</h3>Day Studies samples the sky and reflected sunlight in nine scenes. Blue Divide uses layered ridges and mist.</article>
 <article><h3>Geometry</h3>A bounding volume hierarchy skips distant geometry while worker threads render the frame in parallel.</article>
 <article><h3>Output</h3>Both series use native JPEG encoding at quality 98. Meridian uses nine camera samples per pixel and the other studies use four.</article></div></section>
 <section id="bonus" aria-labelledby="bonus-title">
-<small>Native Rust studies</small><h2 id="bonus-title">Three bonus chapters</h2>
-<p>Explore seven renders with source code and tests for Jamis Buck’s online chapters.</p>
+<small id="bonus-title">Native Rust studies</small>
 <h3><a href="https://github.com/epsilon-records/raykit/tree/master/docs/bonus#soft-shadows">Soft shadows ↗</a></h3>
 <div class="studies">
 <a href="docs/bonus/compact.jpg"><img width="480" height="270" loading="lazy" src="docs/bonus/compact.jpg" alt="Small source with hard-edged shadows">A compact light casts sharp shadows</a>

@@ -7,6 +7,8 @@ from playwright.sync_api import expect, sync_playwright
 def check(page):
     page.goto((Path(__file__).resolve().parents[1] / "index.html").as_uri())
     expect(page.locator("header .brand")).to_have_text("RayKit by Epsilon")
+    expect(page.get_by_role("region", name="Native Rust studies")).to_be_visible()
+    expect(page.get_by_text("RayKit was inspired by The Ray Tracer Challenge by Jamis Buck.", exact=True)).to_have_count(1)
     root = Path(__file__).resolve().parents[1]
     renders = {str(path.relative_to(root)) for path in (root / "docs/bonus").glob("*.jpg")}
     assert len(renders) == 7
