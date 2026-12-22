@@ -9,6 +9,8 @@ header,nav,.brand,.links,.bar{display:flex;align-items:center;gap:12px}
 header{height:86px;justify-content:space-between;font-size:14px}
 header a,.bar a{text-decoration:none}
 .brand{font:700 25px Barlow,sans-serif;text-transform:uppercase}
+.brand strong{line-height:1}
+.brand small{display:block;margin-top:3px;font:12px/1.2 Arial,sans-serif;letter-spacing:normal;text-transform:none}
 nav{gap:36px;color:#ccc}
 section,footer{border-top:1px solid var(--rule);padding:5vw 0}
 #gallery{padding:3.3vw 0}

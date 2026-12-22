@@ -1,4 +1,4 @@
-# Epsilon Ray Tracer gallery
+# RayKit gallery
 
 Open the root `index.html` directly or run `python3 -m http.server 8000 --bind 127.0.0.1` from the checkout and visit <http://127.0.0.1:8000/>. The gallery runs offline. The repository links require internet access.
 
