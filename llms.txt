@@ -4,7 +4,7 @@
 
 ## Public pages
 
-- [Gallery](https://epsilontrace.com/)
-- [Night Signals](https://epsilontrace.com/#night-signals): Night gallery.
-- [Day Studies](https://epsilontrace.com/#day-studies): Daylight gallery.
-- [Quickstart](https://epsilontrace.com/#start): Get started with the ray tracer.
+- [Gallery](https://raykit.co/)
+- [Night Signals](https://raykit.co/#night-signals): Night gallery.
+- [Day Studies](https://raykit.co/#day-studies): Daylight gallery.
+- [Quickstart](https://raykit.co/#start): Get started with the ray tracer.

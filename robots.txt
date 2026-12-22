@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://epsilontrace.com/sitemap.xml
+Sitemap: https://raykit.co/sitemap.xml
