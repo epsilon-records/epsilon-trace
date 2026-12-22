@@ -6,7 +6,8 @@ Scroll through all 20 works or jump to `#night-signals` or `#day-studies`. Press
 
 For static hosting, copy only the following paths with their directory layout intact. No compilation or external fonts are required.
 
-- `index.html`, `LICENSE`
+- `index.html`, `LICENSE`, `robots.txt`, `sitemap.xml`, `llms.txt`
+- `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`
 - `web/style.css`, `web/gallery.js`, `web/fonts/`
 - `docs/images/noir/` and `docs/images/folio/` for the responsive previews
 - `images/noir/` and `images/folio/` for the original JPEGs
