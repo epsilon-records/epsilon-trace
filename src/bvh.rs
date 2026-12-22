@@ -47,6 +47,9 @@ impl World {
         self.infinite.clear();
         let mut items = vec![];
         for (i, o) in self.objects.iter().enumerate() {
+            if o.managed {
+                continue;
+            }
             let m = o.inv.inverse();
             let (lo, hi) = match o.shape {
                 Shape::Plane => {
@@ -85,16 +88,29 @@ impl World {
     pub(super) fn visit(&self, r: Ray, limit: f64, mut f: impl FnMut(usize) -> bool) -> bool {
         if let Some(root) = &self.tree {
             self.infinite.iter().copied().any(&mut f) || root.visit(r, limit, &mut f)
-        } else {
+        } else if self.roots.is_empty() {
             (0..self.objects.len()).any(f)
+        } else {
+            self.standalone.iter().copied().any(f)
         }
     }
     pub(super) fn shadow(&self, r: Ray, limit: f64) -> bool {
         let mut xs = vec![];
+        for root in &self.roots {
+            xs.clear();
+            root.hits(self, r, &mut xs);
+            if xs
+                .iter()
+                .any(|h| h.t >= 0. && h.t < limit && self.objects[h.id].casts_shadow)
+            {
+                return true;
+            }
+        }
         self.visit(r, limit, |i| {
             xs.clear();
             self.objects[i].hits(i, r, &mut xs);
-            xs.iter().any(|h| h.t >= 0. && h.t < limit)
+            xs.iter()
+                .any(|h| h.t >= 0. && h.t < limit && self.objects[h.id].casts_shadow)
         })
     }
 }

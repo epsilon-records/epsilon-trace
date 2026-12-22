@@ -137,6 +137,14 @@ Both Python versions matched RayKit exactly on the smaller mirror, glass and tri
 
 [Second suite frames and methods](benchmarks/extended/) · [Raw trials](benchmarks/extended/results.json)
 
+## Bonus chapters
+
+Explore seven original Rust renders with [reproduction commands and coverage](docs/bonus/).
+
+| [Soft shadows](docs/bonus/#soft-shadows) | [Bounding boxes and hierarchies](docs/bonus/#bounding-boxes-and-hierarchies) | [Texture mapping](docs/bonus/#texture-mapping) |
+|---|---|---|
+| ![Jittered area light](docs/bonus/soft.jpg) | ![Two subdivided meshes](docs/bonus/tea.jpg) | ![UV projections](docs/bonus/projections.jpg) |
+
 ### Earlier teapot measurements
 
 With the previous 240-triangle model on four DO-Premium-Intel logical CPUs, the Python teapot took 15.91 s in the final run and 34.04 s in the initial run to trace at 320 × 160. Rust took 60.86 ms on one thread and 16.88 ms on four with acceleration. These individual measurements exclude serialization. See [the run report](docs/measurements.md) for settings, limitations, timings and Epsilon feature coverage.

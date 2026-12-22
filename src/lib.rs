@@ -1,10 +1,13 @@
 //! Double precision recursive ray tracer. World transforms compose parent first.
 pub use glam::{DMat4 as M, DVec3 as V, dvec3 as v};
 use rayon::prelude::*;
+pub mod area;
+pub mod bounds;
 mod bvh;
 pub mod gallery;
 pub mod noir;
 pub mod obj;
+pub mod texture;
 const EPS: f64 = 0.0001;
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Pattern {
@@ -101,6 +104,9 @@ pub enum Shape {
     Face(Triangle),
 }
 pub struct Object {
+    managed: bool,
+    pub casts_shadow: bool,
+    pub texture: Option<texture::Texture>,
     pub shape: Shape,
     pub material: Material,
     inv: M,
@@ -224,12 +230,19 @@ impl Object {
             .normalize_or_zero()
     }
     pub fn color_at(&self, p: V) -> V {
-        self.material.at(self.inv.transform_point3(p))
+        let local = self.inv.transform_point3(p);
+        if let Some(tex) = &self.texture {
+            return tex.at(self.material.pattern_inverse.transform_point3(local));
+        }
+        self.material.at(local)
     }
 
     pub fn new(shape: Shape, m: M, material: Material) -> Self {
         let inv = m.inverse();
         Self {
+            managed: false,
+            casts_shadow: true,
+            texture: None,
             shape,
             material,
             inv,
@@ -330,6 +343,10 @@ impl Object {
 }
 #[derive(Default)]
 pub struct World {
+    roots: Vec<bounds::Branch>,
+    standalone: Vec<usize>,
+    pub emitters: Vec<area::AreaLight>,
+    pub skybox: Option<texture::Texture>,
     pub air: Option<noir::Air>,
     tree: Option<bvh::Node>,
     infinite: Vec<usize>,
@@ -350,6 +367,9 @@ pub fn schlick(mut cos: f64, n1: f64, n2: f64) -> f64 {
 impl World {
     pub fn add(&mut self, s: Shape, m: M, mat: Material) {
         self.tree = None;
+        if !self.roots.is_empty() {
+            self.standalone.push(self.objects.len())
+        }
         self.objects.push(Object::new(s, m, mat))
     }
     pub fn hits(&self, r: Ray) -> Vec<Hit> {
@@ -358,6 +378,9 @@ impl World {
             self.objects[i].hits(i, r, &mut xs);
             false
         });
+        for root in &self.roots {
+            root.hits(self, r, &mut xs)
+        }
         xs.sort_unstable_by(|a, b| a.t.total_cmp(&b.t).then(a.id.cmp(&b.id)));
         xs
     }
@@ -386,7 +409,17 @@ impl World {
             }
             false
         });
+        for root in &self.roots {
+            scratch.clear();
+            root.hits(self, r, &mut scratch);
+            for &h in &scratch {
+                h.consider(&mut best)
+            }
+        }
         let Some(h) = best else {
+            if let Some(tex) = &self.skybox {
+                return tex.at(r.d);
+            }
             return self.air.map_or(V::ZERO, |air| air.sky(r.d));
         };
         let o = &self.objects[h.id];
@@ -426,6 +459,24 @@ impl World {
             color += intensity
                 * (base * m.diffuse * n.dot(d)
                     + V::splat(m.specular * d.reflect(n).dot(r.d).max(0.).powf(m.shine)))
+        }
+        for light in &self.emitters {
+            if self.air.is_none() {
+                color += base * m.ambient * light.intensity
+            }
+            let visibility = light.intensity_at(self, above);
+            if visibility == 0. {
+                continue;
+            }
+            let mut sum = V::ZERO;
+            for q in light.points(above) {
+                let d = (q - above).normalize_or_zero();
+                if n.dot(d) >= 0. {
+                    sum += base * m.diffuse * n.dot(d)
+                        + V::splat(m.specular * d.reflect(n).dot(r.d).max(0.).powf(m.shine))
+                }
+            }
+            color += light.intensity * sum * (visibility / light.samples() as f64)
         }
         if depth == 0 {
             return finish(color);

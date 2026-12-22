@@ -9,6 +9,7 @@ pub struct Face {
     pub groups: Vec<String>,
     pub object: String,
     pub smoothing: u32,
+    pub material: Option<String>,
 }
 fn ears(p: &[V], warped: bool) -> Result<Vec<[usize; 3]>, String> {
     let size = p.iter().map(|x| x.distance(p[0])).fold(0., f64::max);
@@ -111,6 +112,7 @@ pub fn load(input: &str, warped: bool) -> Result<Model, String> {
     let mut groups = Vec::new();
     let mut object = String::new();
     let mut smoothing = 0;
+    let mut material = None;
     let mut faces = vec![];
     let mut sums = HashMap::new();
     let mut pending = String::new();
@@ -158,6 +160,7 @@ pub fn load(input: &str, warped: bool) -> Result<Model, String> {
                             _ => return Err("smoothing".into()),
                         }
                     }
+                    "usemtl" => material = Some(args.join(" ")),
                     "f" => {
                         if args.len() < 3 {
                             return Err("short face".into());
@@ -205,6 +208,7 @@ pub fn load(input: &str, warped: bool) -> Result<Model, String> {
                                     groups: groups.clone(),
                                     object: object.clone(),
                                     smoothing,
+                                    material: material.clone(),
                                 },
                                 ids,
                             ))
@@ -245,4 +249,72 @@ pub fn load(input: &str, warped: bool) -> Result<Model, String> {
         faces,
         ignored,
     })
+}
+
+/// Diffuse Wavefront subset. The caller supplies image data, never implicit file access.
+pub fn textured(
+    input: &str,
+    mtl: &str,
+    images: &HashMap<String, texture::Image>,
+) -> Result<bounds::Node, String> {
+    let mut library = HashMap::new();
+    let mut current = None;
+    for line in mtl.lines() {
+        let fields: Vec<_> = line.split('#').next().unwrap().split_whitespace().collect();
+        match fields.as_slice() {
+            ["newmtl", name] => current = Some(library.entry(*name).or_insert((V::ONE, None))),
+            ["Kd", r, g, b] => {
+                let number = |x: &str| {
+                    x.parse::<f64>()
+                        .ok()
+                        .filter(|v| v.is_finite())
+                        .ok_or("bad Kd")
+                };
+                current.as_mut().ok_or("missing newmtl")?.0 = v(number(r)?, number(g)?, number(b)?)
+            }
+            ["map_Kd", path] => {
+                current.as_mut().ok_or("missing newmtl")?.1 =
+                    Some(images.get(*path).ok_or("missing diffuse map")?)
+            }
+            ["map_Kd" | "Kd" | "newmtl", ..] => {
+                return Err("unsupported diffuse material syntax".into());
+            }
+            _ => (),
+        }
+    }
+    let mut nodes = vec![];
+    for f in parse(input, true)? {
+        let &(color, map) = library
+            .get(f.material.as_deref().ok_or("missing usemtl")?)
+            .ok_or("unknown material")?;
+        let t = Triangle::new(f.points, f.normals);
+        let mut object = Object::new(
+            Shape::Face(t),
+            M::IDENTITY,
+            Material {
+                color,
+                ..Default::default()
+            },
+        );
+        if let Some(im) = map {
+            let [Some(a), Some(b), Some(c)] = f.uv else {
+                return Err("missing vt".into());
+            };
+            let inverse = M::from_cols(
+                t.e.extend(0.),
+                t.f.extend(0.),
+                t.normal.extend(0.),
+                t.a.extend(1.),
+            )
+            .inverse();
+            object.texture = Some(texture::Texture::Triangle(Box::new(texture::TriangleMap {
+                inverse,
+                uv: [a, b, c],
+                tint: color,
+                image: im.clone(),
+            })))
+        }
+        nodes.push(bounds::Node::Leaf(Box::new(object)))
+    }
+    Ok(bounds::Node::Group(nodes))
 }
