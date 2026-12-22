@@ -7,8 +7,20 @@ from playwright.sync_api import expect, sync_playwright
 def check(page):
     page.goto((Path(__file__).resolve().parents[1] / "index.html").as_uri())
     expect(page.locator("header .brand")).to_have_text("RayKit by Epsilon")
-    expect(page.locator("#bonus a")).to_have_count(3)
-    for study in page.locator("#bonus img").all():
+    root = Path(__file__).resolve().parents[1]
+    renders = {str(path.relative_to(root)) for path in (root / "docs/bonus").glob("*.jpg")}
+    assert len(renders) == 7
+    readme = (root / "README.md").read_text()
+    studies = page.locator("#bonus .studies a")
+    expect(studies).to_have_count(len(renders))
+    for link in studies.all():
+        study = link.locator("img")
+        src = study.get_attribute("src")
+        renders.remove(src)
+        expect(link).to_have_attribute("href", src)
+        expect(study).to_be_visible()
+        assert study.get_attribute("alt").strip() and link.inner_text().strip()
+        assert readme.count(f"]({src})]({src})") == 1
         study.scroll_into_view_if_needed()
         study.evaluate("img => img.decode()")
     expect(page.locator("#benchmarks tbody tr")).to_have_count(6)

@@ -9,6 +9,7 @@ For static hosting, copy only the following paths with their directory layout in
 - `index.html`, `LICENSE`, `robots.txt`, `sitemap.xml`, `llms.txt`
 - `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`
 - `web/style.css`, `web/gallery.js`, `web/fonts/`
+- `docs/bonus/*.jpg` for the seven bonus studies
 - `docs/images/noir/` and `docs/images/folio/` for the responsive previews
 - `images/noir/` and `images/folio/` for the original JPEGs
 
