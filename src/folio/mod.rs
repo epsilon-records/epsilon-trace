@@ -431,7 +431,7 @@ fn scene(id: usize) -> Set {
                         tube,
                         v(x * 0.5, 6., z),
                         v(0.12, 1.55, 0.12),
-                        1.5708,
+                        std::f64::consts::FRAC_PI_2,
                         oak,
                         0.25,
                     );
@@ -772,7 +772,7 @@ fn scene(id: usize) -> Set {
         }
         7 => {
             for i in 0..42 {
-                let a = hash(i) * 6.28;
+                let a = hash(i) * std::f64::consts::TAU;
                 let d = 0.55 + hash(i + 89) * 0.56;
                 let r = 0.005 + hash(i + 44) * 0.019;
                 add(
