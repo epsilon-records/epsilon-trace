@@ -7,6 +7,7 @@ Scroll through all 20 works or jump to `#night-signals` or `#day-studies`. Press
 For static hosting, copy only the following paths with their directory layout intact. No compilation or external fonts are required.
 
 - `index.html`, `LICENSE`, `robots.txt`, `sitemap.xml`, `llms.txt`
+- `404.html` and `404.css` at the site root for missing pages
 - `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`
 - `web/style.css`, `web/gallery.js`, `web/fonts/`
 - `docs/bonus/*.jpg` for the seven bonus studies
