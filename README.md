@@ -82,7 +82,7 @@ For a quick composition check, use `cargo run --release -- render epsilon --widt
 | ![Cubes](docs/images/cubes.jpg) | ![Refractions](docs/images/refractions.jpg) | ![Stripes](docs/images/stripes.jpg) |
 | ![Groups](docs/images/groups.jpg) | ![Shadows](docs/images/shawdows.jpg) | ![Planes](docs/images/planes.jpg) |
 | ![Sphere](docs/images/sphere.jpg) | ![Scene](docs/images/scene.jpg) | ![Circle](docs/images/circle.jpg) |
-| ![Clock](docs/images/clock.jpg) | ![Projectile](docs/images/projectile.jpg) | |
+| [![Clock](docs/images/clock.png)](docs/images/clock.jpg) | [![Projectile](docs/images/projectile.png)](docs/images/projectile.jpg) | |
 
 Use the exact scene names below. The historical spelling `shawdows` is intentional. The original scene and shadows scripts build the same world with the current lighting model. The stripes definition was recovered from `d11ffd9:render_patterns.py`. Clock and projectile plot points directly into the framebuffer.
 
