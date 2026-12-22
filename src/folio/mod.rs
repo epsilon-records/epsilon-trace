@@ -1,6 +1,20 @@
 mod light;
 use super::*;
 use jpeg_encoder::{ColorType, Encoder, SamplingFactor};
+
+pub const TITLES: [(&str, &str); 10] = [
+    ("blue-divide", "Blue Divide"),
+    ("meridian", "Meridian"),
+    ("rosso", "Rosso"),
+    ("pressure", "Pressure"),
+    ("outer-mark", "Outer Mark"),
+    ("fern-house", "Fern House"),
+    ("westward", "Westward"),
+    ("bitter-orange", "Bitter Orange"),
+    ("coil", "Coil"),
+    ("trade-winds", "Trade Winds"),
+];
+
 fn hash(mut a: u32) -> f64 {
     a ^= a >> 16;
     a = a.wrapping_mul(0x7feb352d);
