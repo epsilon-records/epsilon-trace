@@ -132,6 +132,15 @@
 <div class="facts"><article><h3>Light</h3>Day Studies samples the sky and reflected sunlight in nine scenes. Blue Divide uses layered ridges and mist.</article>
 <article><h3>Geometry</h3>A bounding volume hierarchy skips distant geometry while worker threads render the frame in parallel.</article>
 <article><h3>Output</h3>Both series use native JPEG encoding at quality 98. Meridian uses nine camera samples per pixel and the other studies use four.</article></div></section>
+<section id="bonus" aria-labelledby="bonus-title">
+<small>Native Rust studies</small><h2 id="bonus-title">Three bonus chapters</h2>
+<p>Explore seven renders with source code and tests for Jamis Buck’s online chapters.</p>
+<div class="studies">
+<a href="https://github.com/epsilon-records/raykit/tree/master/docs/bonus#soft-shadows"><img width="480" height="270" loading="lazy" src="docs/bonus/soft.jpg" alt="Three spheres beneath a wide emitter">Soft shadows ↗</a>
+<a href="https://github.com/epsilon-records/raykit/tree/master/docs/bonus#bounding-boxes-and-hierarchies"><img width="480" height="270" loading="lazy" src="docs/bonus/tea.jpg" alt="Two subdivided teapot meshes on a table">Bounding boxes and hierarchies ↗</a>
+<a href="https://github.com/epsilon-records/raykit/tree/master/docs/bonus#texture-mapping"><img width="480" height="270" loading="lazy" src="docs/bonus/projections.jpg" alt="Checker patterns and cube alignment marks">Texture mapping ↗</a>
+</div>
+</section>
 <section id="benchmarks" aria-labelledby="bench-title">
 <small>CPU benchmarks</small><h2 id="bench-title">One frame, start to finish</h2>
 <p>We ran Nate Houk’s 2021 Python code alongside RayKit and two open-source renderers. Each traced the same two scenes at 96 × 96 with hard shadows and one sample per pixel.</p>
