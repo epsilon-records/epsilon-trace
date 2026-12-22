@@ -166,3 +166,46 @@ mod tests {
         assert!((point(r) - point(lens(&c, r, 0.7, 0.2, 0.01))).length() < 1e-10);
     }
 }
+#[cfg(test)]
+mod regressions {
+    use super::*;
+    #[test]
+    fn colored_bounce_reaches_floor() {
+        let mut set = scene(7);
+        set.w = World::default();
+        set.cam = Camera {
+            eye: v(0., 0.6, 1.),
+            target: V::ZERO,
+            fov: 0.6,
+        };
+        set.sun = V::X;
+        set.w.add(Shape::Plane, M::IDENTITY, Material::default());
+        set.w.add(
+            Shape::Plane,
+            M::from_rotation_z(std::f64::consts::FRAC_PI_2) * M::from_translation(V::Y),
+            Material {
+                color: V::X,
+                ..Default::default()
+            },
+        );
+        let lit = Cache::build(&set, 32, 18);
+        set.w.objects[1].material.color = V::ZERO;
+        let dark = Cache::build(&set, 32, 18);
+        let gain = lit
+            .probes
+            .iter()
+            .zip(&dark.probes)
+            .map(|(a, b)| a.light - b.light)
+            .sum::<V>();
+        assert!(gain.x > 1. && gain.y.abs() < 1e-8 && gain.z.abs() < 1e-8);
+    }
+    #[test]
+    fn grazing_response_is_finite() {
+        for i in 0..=100 {
+            let y = i as f64 / 100.;
+            let eye = v((1. - y * y).sqrt(), y, 0.);
+            let c = brdf(V::ZERO, 0.23, V::Y, V::Y, eye, v(0.95, 0.66, 0.23));
+            assert!(c.is_finite() && c.x >= c.y && c.y >= c.z);
+        }
+    }
+}
