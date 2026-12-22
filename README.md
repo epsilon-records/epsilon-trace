@@ -138,5 +138,3 @@ Third-party material retains its existing terms and notices. This includes the f
 - Book scenarios in `features/*.feature` and `tmp/*.feature` and third-party excerpts in `features/steps/` draw on Jamis Buck’s *The Ray Tracer Challenge*. The coverage index and Rust fixtures quote scenario names and example values.
 - Barlow Condensed is bundled under the [SIL Open Font License](web/fonts/OFL.txt).
 - Cargo and Python dependencies retain their respective licenses.
-
-The current license does not purport to change grants made for earlier versions.
