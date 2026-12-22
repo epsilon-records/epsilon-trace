@@ -52,7 +52,7 @@ impl Cache {
                 let (n, b) = hit.facing(r);
                 let o = r.at(hit.t) + b;
                 let mut light = V::ZERO;
-                let count = if set.id == 1 { 64 } else { 16 };
+                let count = if set.id == 1 { 128 } else { 16 };
                 for j in 0..count {
                     let d = hemisphere(
                         n,

@@ -40,8 +40,8 @@ fn dawn(x: f64, y: f64) -> V {
             + 0.05 * (x * 9. + z * 3.).sin();
         let u = x * 5300. / (z + 1.) + z * 14. + 2. * noise(x * 123., z);
         let height = (0.0003 + 0.0013 * hash(u.floor() as i32 as u32)) * (1. + z);
-        let branch = 1. - (u.rem_euclid(1.) - 0.5).abs() * 2.;
-        let tree = height * (0.1 + 0.9 * branch) * (0.76 + 0.24 * noise(u * 14., y * 2600.));
+        let branch = (1. - (u.rem_euclid(1.) - 0.5).abs() * 2.).sqrt();
+        let tree = height * (0.16 + 0.67 * branch) * (0.44 + 0.56 * noise(u * 7., y * 1400.));
         if y < h + tree {
             let fog = (1. - z * 0.099).powi(2) * (1. + (h - y) * 7.) * (0.48 + haze);
             c = v(0.005, 0.013, 0.021)
