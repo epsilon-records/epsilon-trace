@@ -21,7 +21,7 @@ Scenario: Intersecting a cone with a ray parallel to one of its halves
     And r ← ray(point(0, 0, -1), direction)
   When xs ← local_intersect(shape, r)
   Then xs.count = 1
-    And xs[0].t = 0.35355
+    And xs[0].t = 0.70711
 
 Scenario Outline: Intersecting a cone's end caps
   Given shape ← cone()

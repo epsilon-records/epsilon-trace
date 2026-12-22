@@ -34,3 +34,5 @@ jobs:
     - name: Test with behave
       run: |
         behave
+        python -m unittest test_obj
+        python tests/spec_coverage.py

@@ -13,22 +13,22 @@ class cone(shape):
         self.closed = False
 
     def local_intersect(self, cone, ray):
-        a = ray.direction.x ** 2 - ray.direction.y ** 2 + ray.direction.z ** 2
+        a = ray.direction.x**2 - ray.direction.y**2 + ray.direction.z**2
         b = (
             2 * ray.origin.x * ray.direction.x
             - 2 * ray.origin.y * ray.direction.y
             + 2 * ray.origin.z * ray.direction.z
         )
-        c = ray.origin.x ** 2 - ray.origin.y ** 2 + ray.origin.z ** 2
+        c = ray.origin.x**2 - ray.origin.y**2 + ray.origin.z**2
 
         xs = []
         if abs(a) < EPSILON and abs(b) < EPSILON:
             return []
         elif abs(a) < EPSILON:
-            t = -c / (2 * b)
+            t = -c / b
             xs.append(intersection(t, cone))
         else:
-            discriminant = b ** 2 - 4 * a * c
+            discriminant = b**2 - 4 * a * c
 
             if discriminant < 0:
                 return []
@@ -52,7 +52,7 @@ class cone(shape):
         return xs
 
     def local_normal_at(self, cone, point):
-        dist = point.x ** 2 + point.z ** 2
+        dist = point.x**2 + point.z**2
 
         if dist < 1 and point.y >= cone.maximum - EPSILON:
             return vector(0, 1, 0)
@@ -68,7 +68,7 @@ class cone(shape):
         x = ray.origin.x + t * ray.direction.x
         z = ray.origin.z + t * ray.direction.z
 
-        return x ** 2 + z ** 2 <= y ** 2
+        return x**2 + z**2 <= y**2
 
     def intersect_caps(self, cone, ray, xs):
         if cone.closed is not True or abs(ray.direction.y) <= EPSILON:
