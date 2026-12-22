@@ -19,14 +19,22 @@ validate_jpeg(&prod,width,height).unwrap();
 fn offline_gallery_links() {
     let html = include_str!("../index.html");
     let readme = include_str!("../README.md");
-    for (name, title) in ray_tracer::noir::TITLES {
-        let path = format!("images/noir/{name}.jpg");
-        assert!(html.contains(&format!("href=\"{path}\" data-title=\"{title}\"")));
-        assert!(html.contains(&format!("src=\"docs/{path}\"")));
-        assert!(readme.contains(&format!("](docs/{path})]({path})")));
-        for (suffix, width) in [("", 960), ("-hd", 1920)] {
-            let bytes = std::fs::read(format!("docs/images/noir/{name}{suffix}.jpg")).unwrap();
-            validate_jpeg(&bytes, width, width / 16 * 9).unwrap();
+    for (series, titles) in [
+        ("noir", ray_tracer::noir::TITLES),
+        ("folio", ray_tracer::folio::TITLES),
+    ] {
+        for (name, title) in titles {
+            let path = format!("images/{series}/{name}.jpg");
+            let (_, rest) = html.split_once(&format!("href=\"{path}\"")).unwrap();
+            let (card, _) = rest.split_once("</a>").unwrap();
+            assert!(card.contains(&format!("<h3>{title}</h3>")));
+            assert!(card.contains(&format!("src=\"docs/{path}\"")));
+            assert!(readme.contains(&format!("](docs/{path})]({path})")));
+            for (suffix, width) in [("", 960), ("-hd", 1920)] {
+                let bytes =
+                    std::fs::read(format!("docs/images/{series}/{name}{suffix}.jpg")).unwrap();
+                validate_jpeg(&bytes, width, width / 16 * 9).unwrap();
+            }
         }
     }
 }

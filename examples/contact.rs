@@ -1,19 +1,7 @@
 //! Build a contact sheet from the untouched UHD gallery. Optional second
 //! argument writes half- and quarter-size JPEG previews for the web.
 use jpeg_encoder::{ColorType, Encoder, SamplingFactor};
-use ray_tracer::noir::TITLES;
-const DAY: [(&str, &str); 10] = [
-    ("blue-divide", "Blue Divide"),
-    ("meridian", "Meridian"),
-    ("rosso", "Rosso"),
-    ("pressure", "Pressure"),
-    ("outer-mark", "Outer Mark"),
-    ("fern-house", "Fern House"),
-    ("westward", "Westward"),
-    ("bitter-orange", "Bitter Orange"),
-    ("coil", "Coil"),
-    ("trade-winds", "Trade Winds"),
-];
+use ray_tracer::{folio::TITLES as DAY, noir::TITLES};
 use std::{env, fs, path::Path};
 
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
