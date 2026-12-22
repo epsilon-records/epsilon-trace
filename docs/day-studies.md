@@ -29,7 +29,7 @@ The other nine scenes use a GGX distribution with Smith masking, Schlick dielect
 
 ## Limits
 
-These are stylized studies. The low sample count can show shadow steps and fine edge aliasing. There is no diffuse bounce transport, refractive caustic solver, physical volume scattering, thin lens, adaptive sampling or denoiser. The mist uses distance extinction. Surface variation modulates albedo without displacement. The pinhole camera keeps all distances sharp.
+These are stylized studies. The low sample count can show shadow steps and fine edge aliasing. There is no diffuse bounce transport, refractive caustic solver, physical volume scattering, thin lens, adaptive sampling or denoiser. The mist uses distance extinction. Bitter Orange adds eight short occlusion rays, wood grain and peel normal variation. Its direct GGX shading omits the secondary reflection blend. The pinhole camera keeps all distances sharp.
 
 * Blue Divide has noisy silhouettes in place of individual trees.
 * Meridian has unrounded step edges and simplified joinery.
@@ -38,7 +38,7 @@ These are stylized studies. The low sample count can show shadow steps and fine 
 * Outer Mark has smooth boulders and a flat sea.
 * Fern House uses repeated leaf shapes without veins or translucency.
 * Westward lacks window interiors and street activity.
-* Bitter Orange has spherical fruit without peel relief.
+* Bitter Orange has spherical fruit with perturbed normals but no displaced peel geometry.
 * Coil uses overlapping polished discs without anisotropic brushing.
 * Trade Winds has simplified hubs, blades and ground.
 
@@ -49,7 +49,7 @@ Each 3840 × 2160 original uses four samples per pixel and quality 98 with 4:4:4
 Scene | Seconds | Peak KiB | Bytes
 ---|---:|---:|---:
 blue-divide | 78.64 | 77360 | 1562697
-bitter-orange | 49.85 | 78188 | 2112056
+bitter-orange | 37.57 | 78304 | 1964371
 meridian | 71.76 | 79088 | 3009836
 rosso | 126.82 | 77944 | 2036207
 outer-mark | 49.03 | 77308 | 1121735

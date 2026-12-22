@@ -99,6 +99,7 @@ fn brdf(color: V, rough: f64, n: V, l: V, eye: V) -> V {
     (color * (1. - f) * nl + V::splat(d * f * g(nv) * g(nl) / (4. * nv))) / std::f64::consts::PI
 }
 struct Set {
+    still: bool,
     w: World,
     cam: Camera,
     sun: V,
@@ -122,20 +123,47 @@ impl Set {
                 + v(1., 0.74, 0.46) * 3. * r.d.dot(self.sun).max(0.).powi(16);
         };
         let m = self.w.objects[h.id].material;
-        let (n, b) = h.facing(r);
+        let (mut n, b) = h.facing(r);
         let p = r.at(h.t) + b;
         let uv = p.x + p.z * 0.793;
         let grain = noise(uv * 230., p.y * 310.);
-        let albedo = m.color * (0.78 + 0.23 * noise(uv * 4., p.y * 5.) + 0.22 * grain);
+        let mut albedo = m.color * (0.78 + 0.23 * noise(uv * 4., p.y * 5.) + 0.22 * grain);
+        if self.still {
+            if m.mirror == 0.025 {
+                let pores = v(
+                    noise(uv * 155., p.y * 155.),
+                    noise(p.z * 153., p.x * 153.),
+                    grain,
+                ) - V::splat(0.5);
+                n = (n + pores * 0.23).normalize();
+                albedo *= v(1., 0.58, 0.12) * (0.55 + 0.68 * cloud(uv * 5., p.y * 6.));
+            } else if h.id == 0 {
+                let grain = cloud(p.z * 22. + noise(p.x, p.z) * 3., p.x * 0.9);
+                albedo *= 0.07 + 0.52 * grain.powi(2);
+            }
+        }
         let l = (self.sun + v(s - 0.5, (s * 7.).fract() - 0.5, 0.) * 0.014).normalize();
         let mut c = albedo * sky * (0.28 + 0.2 * n.y);
-        if depth == 2 && self.w.shadow(Ray { o: p, d: n }, 0.55) {
+        if self.still {
+            c *= 0.88;
+            let radius = 0.56;
+            let mut occlusion = 0.;
+            for j in 0..8 {
+                let a = j as f64 * 2.4;
+                let d = (n + v(a.sin(), (a * 3.).sin(), a.cos()) * 0.71).normalize();
+                if self.w.shadow(Ray { o: p, d }, radius) {
+                    occlusion += 0.1;
+                }
+            }
+            c *= 1. - occlusion;
+        } else if depth == 2 && self.w.shadow(Ray { o: p, d: n }, 0.55) {
             c *= 0.46;
         }
         if n.dot(l) > 0. && !self.w.shadow(Ray { o: p, d: l }, 1000.) {
-            c += brdf(albedo, m.shine, n, l, -r.d) * v(4., 3.45, 2.7);
+            c += brdf(albedo, if self.still { 0.51 } else { m.shine }, n, l, -r.d)
+                * v(4., 3.45, 2.7);
         }
-        if depth > 0 && m.mirror > 0. {
+        if !self.still && depth > 0 && m.mirror > 0. {
             let f = m.mirror + (1. - m.mirror) * (1. + n.dot(r.d)).powi(5);
             c = c.lerp(
                 self.trace(
@@ -405,7 +433,8 @@ fn scene(id: usize) -> Set {
             }
         }
         7 => {
-            eye = v(2., 2., 4.);
+            eye = v(1.25, 1.65, 3.65);
+            sun = v(-1., 0.72, -0.36);
             target = v(0., 0.66, 0.);
             for (x, z, r) in [(-0.83, 0., 0.49), (0.1, 0.53, 0.41), (0.83, -0.17, 0.53)] {
                 add(ball, v(x, r, z), V::splat(r), 0., gold, 0.025);
@@ -413,13 +442,13 @@ fn scene(id: usize) -> Set {
                 add(
                     ball,
                     v(x + 0.19, r * 2. + 0.08, z),
-                    v(0.24, 0.042, 0.099),
+                    v(0.24, 0.016, 0.099),
                     0.37,
                     v(0.05, 0.14, 0.02),
                     0.,
                 );
             }
-            add(cube, v(0., 2., -3.), v(9., 2., 0.1), 0., black, 0.);
+            add(cube, v(0., 2., -5.), v(9., 2., 0.1), 0., black, 0.);
         }
         8 => {
             eye = v(5., 4., 9.);
@@ -470,6 +499,7 @@ fn scene(id: usize) -> Set {
         },
         sun: sun.normalize(),
         fog,
+        still: id == 7,
     }
 }
 #[cfg(test)]
