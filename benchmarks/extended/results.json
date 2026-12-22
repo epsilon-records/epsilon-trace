@@ -1,0 +1,1040 @@
+{
+  "mirror": {
+    "original": {
+      "wall_ms": [
+        1627.439371,
+        1469.470598,
+        2193.498288
+      ],
+      "cpu_wait_us": [
+        1457265,
+        1248270,
+        1869160
+      ],
+      "render_ms": [
+        1276.252436,
+        1113.478632,
+        1861.16656
+      ],
+      "encode_write_ms": [
+        10.292982,
+        33.823184,
+        24.891903
+      ],
+      "mae": 0.0,
+      "max_error": 0,
+      "mask_difference": 0,
+      "wall_median_mad_ms": [
+        1627.439371,
+        157.968773
+      ],
+      "render_median_mad_ms": [
+        1276.252436,
+        162.773804
+      ],
+      "encode_write_median_mad_ms": [
+        24.891903,
+        8.931281
+      ]
+    },
+    "corrected": {
+      "wall_ms": [
+        1191.117943,
+        1182.482958,
+        1088.460724
+      ],
+      "cpu_wait_us": [
+        1104646,
+        1051061,
+        945585
+      ],
+      "render_ms": [
+        1060.321139,
+        875.925308,
+        930.857101
+      ],
+      "encode_write_ms": [
+        4.811183,
+        7.32064,
+        3.55069
+      ],
+      "mae": 0.0,
+      "max_error": 0,
+      "mask_difference": 0,
+      "wall_median_mad_ms": [
+        1182.482958,
+        8.634985
+      ],
+      "render_median_mad_ms": [
+        930.857101,
+        54.931793
+      ],
+      "encode_write_median_mad_ms": [
+        4.811183,
+        1.260493
+      ]
+    },
+    "rust1": {
+      "wall_ms": [
+        7.692489,
+        8.034253,
+        9.374387
+      ],
+      "cpu_wait_us": [
+        7304,
+        6903,
+        7751
+      ],
+      "render_ms": [
+        0.712896,
+        0.70658,
+        1.167659
+      ],
+      "encode_write_ms": [
+        0.128042,
+        0.103599,
+        0.103323
+      ],
+      "mae": 0.0,
+      "max_error": 0,
+      "mask_difference": 0,
+      "wall_median_mad_ms": [
+        8.034253,
+        0.341764
+      ],
+      "render_median_mad_ms": [
+        0.712896,
+        0.006316
+      ],
+      "encode_write_median_mad_ms": [
+        0.103599,
+        0.000276
+      ]
+    },
+    "rust4": {
+      "wall_ms": [
+        8.52632,
+        10.319709,
+        12.953805
+      ],
+      "cpu_wait_us": [
+        8304,
+        8996,
+        12307
+      ],
+      "render_ms": [
+        0.519369,
+        2.427485,
+        3.364202
+      ],
+      "encode_write_ms": [
+        0.101938,
+        0.227396,
+        0.144854
+      ],
+      "mae": 0.0,
+      "max_error": 0,
+      "mask_difference": 0,
+      "wall_median_mad_ms": [
+        10.319709,
+        1.793389
+      ],
+      "render_median_mad_ms": [
+        2.427485,
+        0.936717
+      ],
+      "encode_write_median_mad_ms": [
+        0.144854,
+        0.042916
+      ]
+    },
+    "tachyon": {
+      "wall_ms": [
+        4.358728,
+        6.311168,
+        2.756565
+      ],
+      "cpu_wait_us": [
+        4454,
+        6444,
+        0
+      ],
+      "render_ms": [
+        0.1,
+        0.1,
+        0.1
+      ],
+      "encode_write_ms": [
+        0.1,
+        0.1,
+        0.1
+      ],
+      "mae": 0.12770833333333334,
+      "max_error": 1,
+      "mask_difference": 0,
+      "wall_median_mad_ms": [
+        4.358728,
+        1.602163
+      ],
+      "render_median_mad_ms": [
+        0.1,
+        0.0
+      ],
+      "encode_write_median_mad_ms": [
+        0.1,
+        0.0
+      ]
+    },
+    "povray": {
+      "wall_ms": [
+        844.612249,
+        752.40558,
+        854.828981
+      ],
+      "cpu_wait_us": [
+        734729,
+        617007,
+        772750
+      ],
+      "render_ms": [
+        1.0,
+        2.0,
+        1.0
+      ],
+      "mae": 0.00020833333333333335,
+      "max_error": 1,
+      "mask_difference": 0,
+      "wall_median_mad_ms": [
+        844.612249,
+        10.216732
+      ],
+      "render_median_mad_ms": [
+        1.0,
+        0.0
+      ]
+    }
+  },
+  "glass": {
+    "original": {
+      "wall_ms": [
+        1097.177163,
+        1155.007583,
+        1618.861457
+      ],
+      "cpu_wait_us": [
+        976670,
+        1047460,
+        1464013
+      ],
+      "render_ms": [
+        922.00934,
+        992.784747,
+        1488.927537
+      ],
+      "encode_write_ms": [
+        2.911714,
+        6.941388,
+        2.702741
+      ],
+      "mae": 0.0,
+      "max_error": 0,
+      "mask_difference": 0,
+      "wall_median_mad_ms": [
+        1155.007583,
+        57.83042
+      ],
+      "render_median_mad_ms": [
+        992.784747,
+        70.775407
+      ],
+      "encode_write_median_mad_ms": [
+        2.911714,
+        0.208973
+      ]
+    },
+    "corrected": {
+      "wall_ms": [
+        2141.759102,
+        1685.416388,
+        1595.086237
+      ],
+      "cpu_wait_us": [
+        1956340,
+        1519676,
+        1371745
+      ],
+      "render_ms": [
+        1812.158898,
+        1418.429207,
+        1273.678862
+      ],
+      "encode_write_ms": [
+        26.567206,
+        3.870256,
+        10.513125
+      ],
+      "mae": 0.0,
+      "max_error": 0,
+      "mask_difference": 0,
+      "wall_median_mad_ms": [
+        1685.416388,
+        90.330151
+      ],
+      "render_median_mad_ms": [
+        1418.429207,
+        144.750345
+      ],
+      "encode_write_median_mad_ms": [
+        10.513125,
+        6.642869
+      ]
+    },
+    "rust1": {
+      "wall_ms": [
+        2.772745,
+        2.722353,
+        2.475937
+      ],
+      "cpu_wait_us": [
+        0,
+        0,
+        0
+      ],
+      "render_ms": [
+        0.828942,
+        1.002003,
+        0.793755
+      ],
+      "encode_write_ms": [
+        0.072718,
+        0.076323,
+        0.07082
+      ],
+      "mae": 0.0,
+      "max_error": 0,
+      "mask_difference": 0,
+      "wall_median_mad_ms": [
+        2.722353,
+        0.050392
+      ],
+      "render_median_mad_ms": [
+        0.828942,
+        0.035187
+      ],
+      "encode_write_median_mad_ms": [
+        0.072718,
+        0.001898
+      ]
+    },
+    "rust4": {
+      "wall_ms": [
+        35.209685,
+        11.403323,
+        10.308718
+      ],
+      "cpu_wait_us": [
+        31798,
+        11248,
+        10260
+      ],
+      "render_ms": [
+        15.329797,
+        2.842219,
+        3.878645
+      ],
+      "encode_write_ms": [
+        0.10705,
+        0.15414,
+        0.139564
+      ],
+      "mae": 0.0,
+      "max_error": 0,
+      "mask_difference": 0,
+      "wall_median_mad_ms": [
+        11.403323,
+        1.094605
+      ],
+      "render_median_mad_ms": [
+        3.878645,
+        1.036426
+      ],
+      "encode_write_median_mad_ms": [
+        0.139564,
+        0.014576
+      ]
+    },
+    "povray": {
+      "wall_ms": [
+        869.938061,
+        958.843537,
+        905.057531
+      ],
+      "cpu_wait_us": [
+        763222,
+        888027,
+        771342
+      ],
+      "render_ms": [
+        3.0,
+        6.0,
+        17.0
+      ],
+      "mae": 2.7983333333333333,
+      "max_error": 42,
+      "mask_difference": 0,
+      "wall_median_mad_ms": [
+        905.057531,
+        35.11947
+      ],
+      "render_median_mad_ms": [
+        6.0,
+        3.0
+      ]
+    }
+  },
+  "patch": {
+    "original": {
+      "wall_ms": [
+        2329.95708,
+        2322.588722,
+        1786.936301
+      ],
+      "cpu_wait_us": [
+        1932112,
+        1837707,
+        1337183
+      ],
+      "render_ms": [
+        2065.324816,
+        2001.231794,
+        1482.811455
+      ],
+      "encode_write_ms": [
+        1.556688,
+        0.901219,
+        6.161422
+      ],
+      "mae": 0.0,
+      "max_error": 0,
+      "mask_difference": 0,
+      "wall_median_mad_ms": [
+        2322.588722,
+        7.368358
+      ],
+      "render_median_mad_ms": [
+        2001.231794,
+        64.093022
+      ],
+      "encode_write_median_mad_ms": [
+        1.556688,
+        0.655469
+      ]
+    },
+    "corrected": {
+      "wall_ms": [
+        2005.930912,
+        3231.152298,
+        2492.605797
+      ],
+      "cpu_wait_us": [
+        1694665,
+        2802837,
+        2092768
+      ],
+      "render_ms": [
+        1768.977986,
+        2928.683524,
+        2387.280871
+      ],
+      "encode_write_ms": [
+        3.948942,
+        0.882733,
+        2.946877
+      ],
+      "mae": 0.0,
+      "max_error": 0,
+      "mask_difference": 0,
+      "wall_median_mad_ms": [
+        2492.605797,
+        486.674885
+      ],
+      "render_median_mad_ms": [
+        2387.280871,
+        541.402653
+      ],
+      "encode_write_median_mad_ms": [
+        2.946877,
+        1.002065
+      ]
+    },
+    "rust1": {
+      "wall_ms": [
+        10.615476,
+        12.230516,
+        9.576334
+      ],
+      "cpu_wait_us": [
+        9269,
+        8974,
+        7188
+      ],
+      "render_ms": [
+        1.591451,
+        3.040758,
+        1.914847
+      ],
+      "encode_write_ms": [
+        0.103478,
+        0.070154,
+        0.074018
+      ],
+      "mae": 0.0,
+      "max_error": 0,
+      "mask_difference": 0,
+      "wall_median_mad_ms": [
+        10.615476,
+        1.039142
+      ],
+      "render_median_mad_ms": [
+        1.914847,
+        0.323396
+      ],
+      "encode_write_median_mad_ms": [
+        0.074018,
+        0.003864
+      ]
+    },
+    "rust-tree1": {
+      "wall_ms": [
+        7.371304,
+        21.040182,
+        10.262829
+      ],
+      "cpu_wait_us": [
+        6527,
+        16842,
+        8451
+      ],
+      "render_ms": [
+        1.586441,
+        0.504264,
+        0.554949
+      ],
+      "encode_write_ms": [
+        0.089607,
+        0.096301,
+        0.072307
+      ],
+      "mae": 0.0,
+      "max_error": 0,
+      "mask_difference": 0,
+      "wall_median_mad_ms": [
+        10.262829,
+        2.891525
+      ],
+      "render_median_mad_ms": [
+        0.554949,
+        0.050685
+      ],
+      "encode_write_median_mad_ms": [
+        0.089607,
+        0.006694
+      ]
+    },
+    "rust4": {
+      "wall_ms": [
+        27.188622,
+        17.91866,
+        9.396615
+      ],
+      "cpu_wait_us": [
+        23146,
+        15713,
+        8004
+      ],
+      "render_ms": [
+        18.541625,
+        9.617756,
+        0.716483
+      ],
+      "encode_write_ms": [
+        0.238829,
+        0.091694,
+        0.072881
+      ],
+      "mae": 0.0,
+      "max_error": 0,
+      "mask_difference": 0,
+      "wall_median_mad_ms": [
+        17.91866,
+        8.522045
+      ],
+      "render_median_mad_ms": [
+        9.617756,
+        8.901273
+      ],
+      "encode_write_median_mad_ms": [
+        0.091694,
+        0.018813
+      ]
+    },
+    "rust-tree4": {
+      "wall_ms": [
+        10.356586,
+        6.928294,
+        19.535192
+      ],
+      "cpu_wait_us": [
+        8764,
+        6589,
+        15882
+      ],
+      "render_ms": [
+        5.420744,
+        2.912982,
+        7.660298
+      ],
+      "encode_write_ms": [
+        0.080896,
+        0.07377,
+        0.087653
+      ],
+      "mae": 0.0,
+      "max_error": 0,
+      "mask_difference": 0,
+      "wall_median_mad_ms": [
+        10.356586,
+        3.428292
+      ],
+      "render_median_mad_ms": [
+        5.420744,
+        2.239554
+      ],
+      "encode_write_median_mad_ms": [
+        0.080896,
+        0.006757
+      ]
+    },
+    "tachyon": {
+      "wall_ms": [
+        10.990365,
+        8.208065,
+        11.353296
+      ],
+      "cpu_wait_us": [
+        7692,
+        6461,
+        9791
+      ],
+      "render_ms": [
+        0.1,
+        0.5,
+        0.1
+      ],
+      "encode_write_ms": [
+        0.1,
+        0.3,
+        0.1
+      ],
+      "mae": 0.23583333333333334,
+      "max_error": 1,
+      "mask_difference": 0,
+      "wall_median_mad_ms": [
+        10.990365,
+        0.362931
+      ],
+      "render_median_mad_ms": [
+        0.1,
+        0.0
+      ],
+      "encode_write_median_mad_ms": [
+        0.1,
+        0.0
+      ]
+    },
+    "povray": {
+      "wall_ms": [
+        763.192571,
+        721.690047,
+        769.360972
+      ],
+      "cpu_wait_us": [
+        560126,
+        489868,
+        598620
+      ],
+      "render_ms": [
+        2.0,
+        1.0,
+        1.0
+      ],
+      "mae": 0.0008333333333333334,
+      "max_error": 1,
+      "mask_difference": 0,
+      "wall_median_mad_ms": [
+        763.192571,
+        6.168401
+      ],
+      "render_median_mad_ms": [
+        1.0,
+        0.0
+      ]
+    }
+  },
+  "mesh": {
+    "rust1": {
+      "wall_ms": [
+        3412.035406,
+        3955.049975,
+        3743.241664
+      ],
+      "cpu_wait_us": [
+        2585527,
+        2973019,
+        2694173
+      ],
+      "render_ms": [
+        3374.888368,
+        3931.019824,
+        3716.75474
+      ],
+      "encode_write_ms": [
+        0.250088,
+        3.919877,
+        0.982697
+      ],
+      "mae": 0.0,
+      "max_error": 0,
+      "mask_difference": 0,
+      "wall_median_mad_ms": [
+        3743.241664,
+        211.808311
+      ],
+      "render_median_mad_ms": [
+        3716.75474,
+        214.265084
+      ],
+      "encode_write_median_mad_ms": [
+        0.982697,
+        0.732609
+      ]
+    },
+    "rust-tree1": {
+      "wall_ms": [
+        64.430203,
+        49.820622,
+        111.521065
+      ],
+      "cpu_wait_us": [
+        35317,
+        33120,
+        96553
+      ],
+      "render_ms": [
+        41.426526,
+        25.491072,
+        71.277988
+      ],
+      "encode_write_ms": [
+        0.420412,
+        0.22485,
+        2.175812
+      ],
+      "mae": 0.0,
+      "max_error": 0,
+      "mask_difference": 0,
+      "wall_median_mad_ms": [
+        64.430203,
+        14.609581
+      ],
+      "render_median_mad_ms": [
+        41.426526,
+        15.935454
+      ],
+      "encode_write_median_mad_ms": [
+        0.420412,
+        0.195562
+      ]
+    },
+    "rust4": {
+      "wall_ms": [
+        973.370306,
+        862.367975,
+        1003.980273
+      ],
+      "cpu_wait_us": [
+        846371,
+        682290,
+        807249
+      ],
+      "render_ms": [
+        948.112236,
+        845.068735,
+        973.382629
+      ],
+      "encode_write_ms": [
+        0.407552,
+        0.353291,
+        0.231183
+      ],
+      "mae": 0.0,
+      "max_error": 0,
+      "mask_difference": 0,
+      "wall_median_mad_ms": [
+        973.370306,
+        30.609967
+      ],
+      "render_median_mad_ms": [
+        948.112236,
+        25.270393
+      ],
+      "encode_write_median_mad_ms": [
+        0.353291,
+        0.054261
+      ]
+    },
+    "rust-tree4": {
+      "wall_ms": [
+        39.752547,
+        35.173154,
+        22.074493
+      ],
+      "cpu_wait_us": [
+        29297,
+        17078,
+        15518
+      ],
+      "render_ms": [
+        18.119826,
+        10.631295,
+        10.238828
+      ],
+      "encode_write_ms": [
+        0.207078,
+        0.229074,
+        0.247428
+      ],
+      "mae": 0.0,
+      "max_error": 0,
+      "mask_difference": 0,
+      "wall_median_mad_ms": [
+        35.173154,
+        4.579393
+      ],
+      "render_median_mad_ms": [
+        10.631295,
+        0.392467
+      ],
+      "encode_write_median_mad_ms": [
+        0.229074,
+        0.018354
+      ]
+    },
+    "tachyon": {
+      "wall_ms": [
+        35.832157,
+        52.738928,
+        75.796983
+      ],
+      "cpu_wait_us": [
+        11357,
+        17960,
+        28594
+      ],
+      "render_ms": [
+        7.2,
+        11.5,
+        13.6
+      ],
+      "encode_write_ms": [
+        0.1,
+        0.3,
+        0.1
+      ],
+      "mae": 0.24171730324074073,
+      "max_error": 1,
+      "mask_difference": 0,
+      "wall_median_mad_ms": [
+        52.738928,
+        16.906771
+      ],
+      "render_median_mad_ms": [
+        11.5,
+        2.1
+      ],
+      "encode_write_median_mad_ms": [
+        0.1,
+        0.0
+      ]
+    },
+    "povray": {
+      "wall_ms": [
+        828.769987,
+        833.659579,
+        852.138308
+      ],
+      "cpu_wait_us": [
+        373902,
+        340189,
+        366085
+      ],
+      "render_ms": [
+        20.0,
+        47.0,
+        50.0
+      ],
+      "mae": 0.0006148726851851852,
+      "max_error": 1,
+      "mask_difference": 0,
+      "wall_median_mad_ms": [
+        833.659579,
+        4.889592
+      ],
+      "render_median_mad_ms": [
+        47.0,
+        3.0
+      ]
+    }
+  },
+  "large": {
+    "rust1": {
+      "wall_ms": [
+        899.637344,
+        1277.163133,
+        1007.374367
+      ],
+      "cpu_wait_us": [
+        383067,
+        848383,
+        669813
+      ],
+      "render_ms": [
+        838.911844,
+        1187.966015,
+        915.14239
+      ],
+      "encode_write_ms": [
+        58.055614,
+        79.108036,
+        79.991522
+      ],
+      "mae": 0.0,
+      "max_error": 0,
+      "mask_difference": 0,
+      "wall_median_mad_ms": [
+        1007.374367,
+        107.737023
+      ],
+      "render_median_mad_ms": [
+        915.14239,
+        76.230546
+      ],
+      "encode_write_median_mad_ms": [
+        79.108036,
+        0.883486
+      ]
+    },
+    "rust4": {
+      "wall_ms": [
+        569.124759,
+        519.897864,
+        774.843472
+      ],
+      "cpu_wait_us": [
+        494558,
+        377725,
+        692169
+      ],
+      "render_ms": [
+        461.681838,
+        376.453751,
+        616.885029
+      ],
+      "encode_write_ms": [
+        102.01556,
+        125.022864,
+        141.612191
+      ],
+      "mae": 0.0,
+      "max_error": 0,
+      "mask_difference": 0,
+      "wall_median_mad_ms": [
+        569.124759,
+        49.226895
+      ],
+      "render_median_mad_ms": [
+        461.681838,
+        85.228087
+      ],
+      "encode_write_median_mad_ms": [
+        125.022864,
+        16.589327
+      ]
+    },
+    "tachyon": {
+      "wall_ms": [
+        338.419777,
+        422.480649,
+        530.417396
+      ],
+      "cpu_wait_us": [
+        241112,
+        313902,
+        387546
+      ],
+      "render_ms": [
+        298.1,
+        346.4,
+        499.9
+      ],
+      "encode_write_ms": [
+        29.9,
+        64.7,
+        22.2
+      ],
+      "mae": 0.21547501929012347,
+      "max_error": 143,
+      "mask_difference": 0,
+      "wall_median_mad_ms": [
+        422.480649,
+        84.060872
+      ],
+      "render_median_mad_ms": [
+        346.4,
+        48.3
+      ],
+      "encode_write_median_mad_ms": [
+        29.9,
+        7.7
+      ]
+    },
+    "povray": {
+      "wall_ms": [
+        4099.201495,
+        3710.292374,
+        5045.511336
+      ],
+      "cpu_wait_us": [
+        3360267,
+        2893909,
+        4219128
+      ],
+      "render_ms": [
+        2399.0,
+        1998.0,
+        3064.0
+      ],
+      "mae": 0.0005017039609053498,
+      "max_error": 144,
+      "mask_difference": 0,
+      "wall_median_mad_ms": [
+        4099.201495,
+        388.909121
+      ],
+      "render_median_mad_ms": [
+        2399.0,
+        401.0
+      ]
+    }
+  }
+}

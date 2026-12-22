@@ -109,6 +109,36 @@ Both parsers handle indexed positions, normals, texture coordinates, groups, obj
 
 ## Measurement and validation
 
+### One frame from launch to file
+
+Median milliseconds across five runs after warmup on a shared four-vCPU
+Intel VM. Both scenes use 96 × 96 pixels, one sample per pixel and hard
+shadows. Python 2021 runs Nate Houk’s code at `293eee0`.
+
+| Renderer | One sphere | Three spheres |
+|---|---:|---:|
+| Python 2021 | 1,447.57 | 3,881.10 |
+| Python corrected | 1,263.07 | 4,312.71 |
+| RayKit · 1 thread | 11.73 | 21.62 |
+| RayKit · 4 threads | 13.90 | 23.25 |
+| Tachyon · 1 thread | 4.67 | 7.30 |
+| POV-Ray · 1 thread | 771.31 | 715.42 |
+
+All silhouettes matched and RGB differed by at most 1/255. Startup, file
+formats and CPU contention matter at this size. These times do not predict
+4K throughput. See [frames, variability and reproduction steps](benchmarks/)
+and [raw trials](benchmarks/results.json).
+
+### Larger frames, meshes and secondary rays
+
+At 1,440 × 1,440, median launch-to-file times were 1,007 ms for RayKit on one thread, 569 ms on four, 422 ms for Tachyon and 4,099 ms for POV-Ray. On a separate 4,608-triangle mesh at 96 × 96, a BVH reduced RayKit’s one-thread time from 3,743 to 64 ms and four-thread time from 973 to 35 ms with identical pixels.
+
+Both Python versions matched RayKit exactly on the smaller mirror, glass and triangle scenes. All silhouettes agreed. POV-Ray glass differed by up to 42 channel levels and the large external renders by up to 144. Tachyon skipped refraction. Three timed runs followed one warmup per case. CPU pressure reached 87% on the large scene, so treat these as shared-host measurements.
+
+[Second suite frames and methods](benchmarks/extended/) · [Raw trials](benchmarks/extended/results.json)
+
+### Earlier teapot measurements
+
 With the previous 240-triangle model on four DO-Premium-Intel logical CPUs, the Python teapot took 15.91 s in the final run and 34.04 s in the initial run to trace at 320 × 160. Rust took 60.86 ms on one thread and 16.88 ms on four with acceleration. These individual measurements exclude serialization. See [the run report](docs/measurements.md) for settings, limitations, timings and Epsilon feature coverage.
 
 ```sh
