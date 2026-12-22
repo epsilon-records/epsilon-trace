@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night Signals — Epsilon Ray Tracer</title>
+<link rel="stylesheet" href="web/style.css">
+<script defer src="web/gallery.js"></script>
+</head>
+<body>
+<header>
+<a class="brand" href="#gallery"><svg width="36" height="32" viewBox="0 0 36 32" fill="#ff613b" aria-hidden="true"><path d="M8 2h28l-5 7H3zm-4 11h23l-5 7H0zm0 11h26l-5 7H0z"/></svg>Epsilon Ray Tracer</a>
+<nav><a href="#gallery">Gallery</a><a href="#engine">Engine</a><a href="#start">Quickstart</a></nav>
+<a href="https://github.com/epsilon-records/epsilon-ray-tracer">GitHub ↗</a>
+</header>
+<main>
+<section id="gallery" aria-label="Night Signals gallery">
+<div class="hero">
+<div class="heading"><small>Series 01 &nbsp; / &nbsp; 10 renders</small>
+<h1>Night<br> Signals<span>.</span></h1></div>
+<button id="open" aria-label="Open full resolution viewer"><img id="preview" width="960" height="540" src="docs/images/noir/last-exit.jpg" srcset="docs/images/noir/last-exit-hd.jpg 1920w, docs/images/noir/last-exit.jpg 960w" sizes="(max-width: 760px) 94vw, 65vw" alt="Red coupe at sunset" fetchpriority="high"><b>4K &nbsp; ⤢</b></button>
+<div class="info"><div aria-live="polite"><h2><span id="number"></span> <strong></strong></h2><p id="caption"></p></div>
+<div class="controls"><button aria-label="Previous artwork" data-step="-1">←</button><button aria-label="Next artwork" data-step="1">→</button><button id="view">View in 4K ↗</button></div></div>
+</div>
+<div id="strip" aria-label="Select artwork"><a href="images/noir/last-exit.jpg" data-title="Last Exit" aria-label="1. Last Exit"><img width="960" height="540" loading="lazy" src="docs/images/noir/last-exit.jpg" alt="A red coupe waits at the last fuel stop under a striped sunset."></a>
+<a href="images/noir/ghost-frequency.jpg" data-title="Ghost Frequency" aria-label="2. Ghost Frequency"><img width="960" height="540" loading="lazy" src="docs/images/noir/ghost-frequency.jpg" alt="Twin reels turn above a glowing waveform and a bank of faders."></a>
+<a href="images/noir/floodline.jpg" data-title="Floodline" aria-label="3. Floodline"><img width="960" height="540" loading="lazy" src="docs/images/noir/floodline.jpg" alt="Train headlights cut across the water below the numbered gates."></a>
+<a href="images/noir/seed-vault.jpg" data-title="Seed Vault" aria-label="4. Seed Vault"><img width="960" height="540" loading="lazy" src="docs/images/noir/seed-vault.jpg" alt="Violet tendrils cradle a green seed behind a glass lens."></a>
+<a href="images/noir/aphelion.jpg" data-title="Aphelion" aria-label="5. Aphelion"><img width="960" height="540" loading="lazy" src="docs/images/noir/aphelion.jpg" alt="Blue thrusters light the pad beneath a ringed planet."></a>
+<a href="images/noir/spin-cycle.jpg" data-title="Spin Cycle" aria-label="6. Spin Cycle"><img width="960" height="540" loading="lazy" src="docs/images/noir/spin-cycle.jpg" alt="An abandoned cart catches the blue glow of the washer doors."></a>
+<a href="images/noir/night-shift.jpg" data-title="Night Shift" aria-label="7. Night Shift"><img width="960" height="540" loading="lazy" src="docs/images/noir/night-shift.jpg" alt="Paper lanterns light the empty stools at a late-night noodle counter."></a>
+<a href="images/noir/iris-assembly.jpg" data-title="Iris Assembly" aria-label="8. Iris Assembly"><img width="960" height="540" loading="lazy" src="docs/images/noir/iris-assembly.jpg" alt="Two robotic arms reach toward the pupil of an enormous camera."></a>
+<a href="images/noir/mirage-club.jpg" data-title="Mirage Club" aria-label="9. Mirage Club"><img width="960" height="540" loading="lazy" src="docs/images/noir/mirage-club.jpg" alt="Striped floats drift through a neon reflection in the hotel pool."></a>
+<a href="images/noir/polar-relay.jpg" data-title="Polar Relay" aria-label="10. Polar Relay"><img width="960" height="540" loading="lazy" src="docs/images/noir/polar-relay.jpg" alt="Red dishes scan the aurora beyond a cabin on the ice."></a></div>
+</section>
+<section id="engine"><small>Under the hood</small><h2>Epsilon Ray Tracer</h2>
+<p>A CPU ray tracer written in Rust. Epsilon began as a Python study of Jamis Buck’s <cite>The Ray Tracer Challenge</cite>. Each scene starts with geometry, from the teeth on a dial to the sweep of a radio dish.</p>
+<div class="facts"><article><h3>Light</h3>Recursive rays trace reflections and refractions. Fresnel weighting balances the two at glass surfaces.</article>
+<article><h3>Geometry</h3>A bounding volume hierarchy skips distant geometry while worker threads render the frame in parallel.</article>
+<article><h3>Output</h3>Four samples per pixel, four levels of recursion and native JPEG encoding at quality 98 for all ten originals.</article></div></section>
+<section id="start"><small>Quickstart</small><h2>Render Last Exit</h2>
+<p>Clone the <a href="https://github.com/epsilon-records/epsilon-ray-tracer">repository</a> and install stable Rust. Run this command from the project root for a 960 × 540 preview.</p>
+<pre><code>cargo run --locked --release -- render last-exit --width 960 --height 540 --samples 4 --depth 4 --gamma --tone --quality 98 --output last-exit.preview.jpg</code></pre>
+</section>
+</main>
+<footer>© 2020 Nate Houk &nbsp; · &nbsp; Source-available under the <a href="LICENSE">MIT + NO CLAUDE License (MITNC-1.0)</a> &nbsp; · &nbsp; <a href="web/fonts/OFL.txt">Barlow font license</a></footer>
+<dialog aria-labelledby="title"><div class="bar"><h2 id="title"></h2><button id="close" aria-label="Close viewer" autofocus>×</button></div>
+<div id="pan" tabindex="0" aria-label="Image viewport"><img id="full" alt=""></div>
+<div class="bar"><button aria-label="Previous image" data-step="-1">←</button><button aria-label="Next image" data-step="1">→</button><button id="zoom">100%</button><a id="download" download>Save JPEG ↓</a></div>
+<p aria-live="polite" id="description"></p></dialog>
+</body></html>

@@ -130,3 +130,8 @@ dmypy.json
 
 # Pyre type checker
 .pyre/
+
+# Rust and local preview output
+/target/
+/previews/
+*.preview.jpg

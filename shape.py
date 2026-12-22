@@ -1,8 +1,8 @@
 import random
-from math import pi
+
 
 from material import material
-from matrix import identity_matrix, inverse, rotation_y, transpose
+from matrix import identity_matrix, inverse, transpose
 from ray import position, transform
 from tuple import dot, normalize, reflect, vector
 from util import EPSILON
@@ -18,9 +18,13 @@ def intersect(shape, ray):
     return shape.local_intersect(shape, local_ray)
 
 
-def normal_at(shape, world_point):
+def normal_at(shape, world_point, hit=None):
     local_point = world_to_object(shape, world_point)
-    local_normal = shape.local_normal_at(shape, local_point)
+    local_normal = (
+        shape.local_normal_at(shape, local_point, hit)
+        if hasattr(shape, "n1")
+        else shape.local_normal_at(shape, local_point)
+    )
     return normal_to_world(shape, local_normal)
 
 
@@ -48,14 +52,15 @@ def prepare_computations(intersection, ray, xs=None):
     c.object = intersection.object
     c.point = position(ray, c.t)
     c.eyev = -ray.direction
-    c.normalv = normal_at(c.object, c.point)
+    c.normalv = normal_at(c.object, c.point, intersection)
     if dot(c.normalv, c.eyev) < 0:
         c.inside = True
         c.normalv = -c.normalv
     else:
         c.inside = False
-    c.over_point = c.point + c.normalv * EPSILON
-    c.under_point = c.point - c.normalv * EPSILON
+    offset = _offset(c)
+    c.over_point = c.point + offset * EPSILON
+    c.under_point = c.point - offset * EPSILON
     c.reflectv = reflect(ray.direction, c.normalv)
     containers = []
     if xs:
@@ -145,6 +150,16 @@ class test_shape(shape):
 
 
 class intersection:
-    def __init__(self, t, o):
+    def __init__(self, t, o, u=None, v=None):
+        self.u, self.v = u, v
         self.t = t
         self.object = o
+
+
+def _offset(c):
+    offset = c.normalv
+    if hasattr(c.object, "n1"):
+        offset = normal_to_world(c.object, c.object.normal)
+        if dot(offset, c.eyev) < 0:
+            offset = -offset
+    return offset
