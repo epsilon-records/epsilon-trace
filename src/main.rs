@@ -3,6 +3,37 @@ use std::time::Instant;
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut args = std::env::args().skip(1);
     let mode = args.next().ok_or("expected render or bench")?;
+    match mode.as_str() {
+        "scenes" => {
+            for id in preview::scenes() {
+                println!("{id}");
+            }
+            return Ok(());
+        }
+        "preview" => {
+            use std::io::Write;
+            let scene = args.next().ok_or("missing scene")?;
+            let width = args.next().ok_or("missing width")?.parse()?;
+            let height = args.next().ok_or("missing height")?.parse()?;
+            if args.next().is_some() {
+                return Err("unexpected argument".into());
+            }
+            rayon::ThreadPoolBuilder::new()
+                .num_threads(2)
+                .build_global()?;
+            std::io::stdout()
+                .lock()
+                .write_all(&preview::render(&scene, width, height)?)?;
+            return Ok(());
+        }
+        "--help" | "-h" => {
+            println!(
+                "ray-tracer scenes | preview SCENE WIDTH HEIGHT > image.jpg | render SCENE [flags] | bench SCENE [flags]"
+            );
+            return Ok(());
+        }
+        _ => (),
+    }
     if !matches!(mode.as_str(), "render" | "bench") {
         return Err("expected render or bench".into());
     }
@@ -43,20 +74,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     rayon::ThreadPoolBuilder::new()
         .num_threads(threads)
         .build_global()?;
-    let input = if let Some(file) = model {
-        std::fs::read_to_string(file)?
-    } else {
-        include_str!("../files/teapot-low.obj").to_owned()
-    };
+    let input = model.map(std::fs::read_to_string).transpose()?;
     let start = Instant::now();
-    let (mut w, c) = match scene.as_str() {
-        "teapot" => teapot(&input)?,
-        "epsilon" => epsilon::epsilon()?,
-        _ => match noir::scene(&scene) {
-            Some(x) => x,
-            None => gallery::gallery(&scene)?,
-        },
-    };
+    let (mut w, c) = preview::build(&scene, input.as_deref())?;
     let setup = start.elapsed();
     let build = Instant::now();
     if !brute {

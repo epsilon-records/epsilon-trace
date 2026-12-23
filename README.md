@@ -6,6 +6,50 @@
 
 A native Rust renderer built from a Python implementation of Jamis Buck’s *The Ray Tracer Challenge*. The camera follows the nave past paired bronze spheres toward a refracting crystal. The arches, layered dial and orbiting beads are procedural. The floor reflects the scene through recursive rays.
 
+## Local interfaces
+
+From a checkout with stable Rust and Python 3.11+, install both packages into your local environment. Keep the Cargo bin directory on PATH. The Python package runs the matching trusted `ray-tracer` executable locally.
+
+```sh
+cargo install --locked --path . --bin ray-tracer
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install '.[servers]'
+ray-tracer scenes
+ray-tracer preview sphere 160 90 > preview.jpg
+raykit-tui
+```
+
+The terminal gallery prompts for a scene number and dimensions and saves a new JPEG in the current directory. Enter `q` at scene selection to quit. The existing `render` and `bench` commands remain available for full local control.
+
+### SDKs
+
+For Rust, add the checkout with `cargo add --path /path/to/raykit`. Use `ray_tracer::preview::scenes()` to iterate IDs and `ray_tracer::preview::render("sphere", 160, 90)?` for validated JPEG bytes. See [Rust example](examples/preview.rs). The library uses the caller's Rayon pool and has no process timeout.
+
+For Python, `python -m pip install .` suffices after installing the CLI. [Python example](examples/preview.py) uses `raykit.scenes()` and `raykit.render("sphere", 160, 90)`. Errors raise `raykit.RenderError`.
+
+### REST and MCP
+
+Run `raykit-api` and use a second terminal. The [OpenAPI contract](docs/openapi.json) is served at `/openapi.json`.
+
+```sh
+curl -f http://127.0.0.1:8000/scenes
+curl -f http://127.0.0.1:8000/render -H 'Content-Type: application/json' \
+  -d '{"scene":"sphere","width":160,"height":90}' -o sphere.jpg
+```
+
+For MCP, configure a stdio client to launch the installed executable with Cargo on its PATH. Example client configuration follows.
+
+```json
+{"mcpServers":{"raykit":{"command":"/absolute/path/to/.venv/bin/raykit-mcp"}}}
+```
+
+Call `list_scenes` with `{}` for a JSON array in text content. Call `render` with the same object as HTTP for JPEG image content. Tool errors set `isError`.
+
+Preview dimensions are integers from 1 through 512, defaulting to 160 × 90 in Python and both servers. Previews use one sample, depth four and quality 98. Only bundled scene IDs are accepted. Servers accept no file paths or extra fields. Python allows one active render per process with two renderer threads and a 30-second deadline. HTTP accepts JSON up to 4096 bytes. Request errors return `{"error":"invalid_request"}` (413, 415 or 422). Render errors use the same envelope with `busy` or `renderer_unavailable` (503) or `timeout` (504). The loopback server has no authentication. Keep it private and use trusted MCP clients.
+
+To verify a checkout, install `'.[servers,test]'` with pip and run `python tests/interfaces.py` from the repository root, then `cargo test --locked`.
+
 ## Day Studies
 
 Nine scenes use sampled sky light, a diffuse bounce and a thin lens. Blue Divide layers procedural ridges and tree silhouettes. [Compare native-resolution crops](docs/day-studies-crops.jpg).
