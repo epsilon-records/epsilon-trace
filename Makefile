@@ -4,7 +4,7 @@
 # Install the tools once with:
 #   rustup component add rustfmt clippy
 #   cargo install cargo-deny --locked
-#   pip install ruff
+#   pip install ruff==0.17.8
 #   npm install
 #   # shellcheck and actionlint from your package manager
 
