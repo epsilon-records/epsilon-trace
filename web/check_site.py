@@ -76,7 +76,7 @@ def check():
     assert len(originals) == len(images) == 27
     assert sorted(n.text for n in xml.findall(".//{*}image/{*}loc")) == sorted(originals)
     assert "Sitemap: " + BASE + "sitemap.xml" in (ROOT / "robots.txt").read_text()
-    for icon in json.loads((ROOT / "site.webmanifest").read_text())["icons"]:
+    for icon in json.loads((ROOT / "manifest.json").read_text())["icons"]:
         files.add(icon["src"].lstrip("/"))
     for name in files:
         assert (ROOT / name).is_file() and (ROOT / name).resolve().is_relative_to(ROOT), name
@@ -90,6 +90,10 @@ if __name__ == "__main__":
     assets = check()
     if args.publish:
         output = ROOT / "dist"
+        if output.exists() and os.environ.get("NETLIFY") == "true":
+            # Keep cached builds out of the new publish directory.
+            import tempfile
+            output.rename(Path(tempfile.mkdtemp(dir=ROOT)) / "previous")
         output.mkdir()
         for asset in assets:
             (output / asset).parent.mkdir(parents=True, exist_ok=True)
