@@ -707,5 +707,6 @@ pub fn teapot(input: &str) -> Result<(World, Camera), String> {
 pub mod epsilon;
 
 pub mod folio;
+pub mod preview;
 #[cfg(test)]
 mod spec;
