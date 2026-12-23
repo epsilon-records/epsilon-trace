@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Night Signals & Day Studies — RayKit</title>
+<meta name="theme-color" content="#101012">
+<link rel="manifest" href="manifest.json">
+<link rel="preload" href="web/fonts/BarlowCondensed-Bold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" as="image" imagesrcset="docs/images/noir/last-exit.jpg 960w, docs/images/noir/last-exit-hd.jpg 1920w" imagesizes="(max-width:760px) 91vw, min(44vw, 780px)" fetchpriority="high">
 <link rel="stylesheet" href="web/style.css">
 <script defer src="web/gallery.js"></script>
 
@@ -22,15 +26,60 @@
 <meta property="og:image:height" content="1080" />
 <meta property="og:image:alt" content="A red coupe waits at the last fuel stop under a striped sunset." />
 <meta name="twitter:card" content="summary_large_image" />
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "url": "https://raykit.co/", "name": "RayKit", "mainEntity": {"@type": "ImageGallery", "name": "Night Signals & Day Studies", "url": "https://raykit.co/#gallery", "image": "https://raykit.co/docs/images/noir/last-exit-hd.jpg"}}</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "url": "https://raykit.co/",
+      "name": "RayKit",
+      "mainEntity": {
+        "@type": "ImageGallery",
+        "name": "Night Signals \u0026 Day Studies",
+        "url": "https://raykit.co/#gallery",
+        "image": "https://raykit.co/docs/images/noir/last-exit-hd.jpg"
+      },
+      "publisher": {
+        "@id": "https://raykit.co/#epsilon"
+      },
+      "about": {
+        "@id": "https://raykit.co/#engine"
+      }
+    },
+    {
+      "@id": "https://raykit.co/#epsilon",
+      "@type": "Organization",
+      "name": "Epsilon",
+      "url": "https://github.com/epsilon-records"
+    },
+    {
+      "@id": "https://raykit.co/#engine",
+      "@type": "SoftwareApplication",
+      "name": "RayKit",
+      "applicationCategory": "MultimediaApplication",
+      "url": "https://raykit.co/#engine",
+      "publisher": {
+        "@id": "https://raykit.co/#epsilon"
+      },
+      "license": "https://raykit.co/LICENSE"
+    }
+  ]
+}
+</script>
+<meta name="twitter:title" content="Night Signals & Day Studies — RayKit" />
+<meta name="twitter:description" content="Explore 20 works rendered with RayKit, a Rust CPU ray tracer. Browse Night Signals and Day Studies in 4K or run the engine locally." />
+<meta name="twitter:image" content="https://raykit.co/docs/images/noir/last-exit-hd.jpg" />
+<meta name="twitter:image:alt" content="A red coupe waits at the last fuel stop under a striped sunset." />
 </head>
 <body>
+<a class="skip" href="#main">Skip to main content</a>
 <header>
 <a class="brand" href="#gallery"><svg width="36" height="32" viewBox="0 0 36 32" fill="#ff613b" aria-hidden="true"><path d="M8 2h28l-5 7H3zm-4 11h23l-5 7H0zm0 11h26l-5 7H0z"/></svg><strong>RayKit <small>by Epsilon</small></strong></a>
 <nav><a href="#gallery">Gallery</a><a href="#engine">Engine</a><a href="#start">Quickstart</a></nav>
 <a href="https://github.com/epsilon-records/raykit">GitHub ↗</a>
 </header>
-<main>
+<main id="main" tabindex="-1">
 <div id="gallery">
 <h1>Render gallery<span>.</span></h1>
 <div class="links"><a href="#night-signals">Night Signals ↓</a><a href="#day-studies">Day Studies ↓</a></div>
@@ -134,7 +183,7 @@
 <article><h3>Geometry</h3>A bounding volume hierarchy skips distant geometry while worker threads render the frame in parallel.</article>
 <article><h3>Output</h3>Both series use native JPEG encoding at quality 98. Meridian uses nine camera samples per pixel and the other studies use four.</article></div></section>
 <section id="bonus" aria-labelledby="bonus-title">
-<small id="bonus-title">Native Rust studies</small>
+<h2 id="bonus-title"><small>Native Rust studies</small></h2>
 <h3><a href="https://github.com/epsilon-records/raykit/tree/master/docs/bonus#soft-shadows">Soft shadows ↗</a></h3>
 <div class="studies">
 <a href="docs/bonus/compact.jpg"><img width="480" height="270" loading="lazy" src="docs/bonus/compact.jpg" alt="Small source with hard-edged shadows">A compact light casts sharp shadows</a>

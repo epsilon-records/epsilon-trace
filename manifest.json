@@ -1,0 +1,12 @@
+{
+  "name": "RayKit",
+  "short_name": "RayKit",
+  "start_url": "/",
+  "display": "browser",
+  "theme_color": "#101012",
+  "background_color": "#101012",
+  "icons": [
+    {"src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml"},
+    {"src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png"}
+  ]
+}
