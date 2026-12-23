@@ -1,3 +1,4 @@
+# Public gallery. Allow search and AI crawlers, including OAI-SearchBot and GPTBot.
 User-agent: *
 Allow: /
 

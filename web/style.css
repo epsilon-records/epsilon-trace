@@ -65,3 +65,6 @@ dialog p{font-size:13px}
 @media(max-width:480px){#benchmarks table{font-size:14px}}
 .studies{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:1.5rem}
 .studies img{display:block;width:100%;height:auto;margin-bottom:.75rem}
+.skip{position:absolute;top:8px;left:8px;transform:translateY(-150%);background:#101012;padding:8px;z-index:1}
+.skip:focus{transform:none}
+#bonus-title{margin:0;font:inherit}
