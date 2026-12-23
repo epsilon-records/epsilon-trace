@@ -66,7 +66,7 @@ class ring_pattern(pattern):
         super().__init__()
 
     def pattern_at(self, pattern, point):
-        if floor(sqrt(point.x ** 2 + point.z ** 2)) % 2 == 0:
+        if floor(sqrt(point.x**2 + point.z**2)) % 2 == 0:
             return self.a
         else:
             return self.b

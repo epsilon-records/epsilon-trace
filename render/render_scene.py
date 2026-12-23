@@ -16,7 +16,6 @@ from tuple import color, point, point_light, vector
 from world import world
 
 if __name__ == "__main__":
-
     start = time.time()
     print("Starting render...")
 

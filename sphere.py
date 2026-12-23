@@ -27,7 +27,7 @@ class sphere(shape):
         b = 2 * dot(local_ray.direction, sphere_to_ray)
         c = dot(sphere_to_ray, sphere_to_ray) - 1
 
-        discriminant = (b ** 2) - (4 * a * c)
+        discriminant = (b**2) - (4 * a * c)
 
         if discriminant < 0:
             t = []

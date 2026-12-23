@@ -34,9 +34,7 @@ if __name__ == "__main__":
 
     render = camera.render
     camera.render = capture
-    for (
-        scene
-    ) in "planes patterns reflections refractions groups cubes cones scene teapot".split():
+    for scene in "planes patterns reflections refractions groups cubes cones scene teapot".split():
         with contextlib.suppress(Captured), contextlib.redirect_stdout(io.StringIO()):
             runpy.run_path(
                 str(ROOT / "render" / f"render_{scene}.py"), run_name="__main__"

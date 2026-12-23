@@ -24,7 +24,7 @@ def color(r, g, b):
 
 
 def magnitude(v):
-    return sqrt(v.x ** 2 + v.y ** 2 + v.z ** 2 + v.w ** 2)
+    return sqrt(v.x**2 + v.y**2 + v.z**2 + v.w**2)
 
 
 def normalize(v):

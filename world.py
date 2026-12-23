@@ -104,7 +104,7 @@ def refracted_color(world, comps, remaining):
     else:
         n_ratio = comps.n1 / comps.n2
         cos_i = dot(comps.eyev, comps.normalv)
-        sin2_t = n_ratio ** 2 * (1 - cos_i ** 2)
+        sin2_t = n_ratio**2 * (1 - cos_i**2)
         if sin2_t > 1:
             return color(0, 0, 0)
         else:
@@ -122,7 +122,7 @@ def schlick(comps):
     cos = dot(comps.eyev, comps.normalv)
     if comps.n1 > comps.n2:
         n = comps.n1 / comps.n2
-        sin2_t = (n ** 2) * (1.0 - cos ** 2)
+        sin2_t = (n**2) * (1.0 - cos**2)
         if sin2_t > 1.0:
             return 1.0
         cos_t = sqrt(1.0 - sin2_t)
@@ -152,7 +152,7 @@ def lighting(material, obj, light, point, eyev, normalv, in_shawdow=False):
         if reflect_dot_eye <= 0:
             specular = black
         else:
-            factor = reflect_dot_eye ** material.shininess
+            factor = reflect_dot_eye**material.shininess
             specular = light.intensity * material.specular * factor
     if in_shawdow:
         return ambient

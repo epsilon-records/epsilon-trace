@@ -1,4 +1,5 @@
 """Validate the static gallery and optionally stage it in a fresh dist directory."""
+
 import argparse
 import json
 import os
@@ -23,7 +24,11 @@ class Page(HTMLParser):
         self.tags.append((tag, dict(attrs)))
 
     def handle_data(self, data):
-        if self.tags and self.tags[-1][1].get("type") == "application/ld+json" and data.strip():
+        if (
+            self.tags
+            and self.tags[-1][1].get("type") == "application/ld+json"
+            and data.strip()
+        ):
             self.schema.extend(json.loads(data)["@graph"])
 
     def all(self, tag, **attrs):
@@ -38,7 +43,15 @@ class Page(HTMLParser):
 def check():
     home = Page(ROOT / "index.html")
     error = Page(ROOT / "404.html")
-    files = {"index.html", "404.html", "robots.txt", "llms.txt", "sitemap.xml", "_headers", "_redirects"}
+    files = {
+        "index.html",
+        "404.html",
+        "robots.txt",
+        "llms.txt",
+        "sitemap.xml",
+        "_headers",
+        "_redirects",
+    }
     for page in (home, error):
         for tag in ("title", "main", "h1"):
             page.one(tag)
@@ -54,16 +67,22 @@ def check():
     assert not home.all("meta", name="robots")
     home.one("link", rel="canonical", href=BASE)
     home.one("meta", property="og:url", content=BASE)
-    assert {node["@type"] for node in home.schema} >= {"WebSite", "SoftwareApplication", "Organization"}
+    assert {node["@type"] for node in home.schema} >= {
+        "WebSite",
+        "SoftwareApplication",
+        "Organization",
+    }
     for key in ("image", "image:alt", "title", "description"):
         value = home.one("meta", property="og:" + key)["content"]
         assert value and value == home.one("meta", name="twitter:" + key)["content"]
         if key == "image":
             assert value.startswith(BASE)
-            files.add(value[len(BASE):])
+            files.add(value[len(BASE) :])
     images = [a for a in home.all("img") if "src" in a]
     hero = images[0]
-    home.one("link", rel="preload", imagesrcset=hero["srcset"], imagesizes=hero["sizes"])
+    home.one(
+        "link", rel="preload", imagesrcset=hero["srcset"], imagesizes=hero["sizes"]
+    )
     for img in images:
         assert img["alt"].strip() and int(img["width"]) > 0 and int(img["height"]) > 0
         assert img is hero or img["loading"] == "lazy"
@@ -72,14 +91,20 @@ def check():
                 files.add(candidate.split()[0])
     xml = ET.parse(ROOT / "sitemap.xml")
     assert [n.text for n in xml.findall("{*}url/{*}loc")] == [BASE]
-    originals = [BASE + a["href"] for a in home.all("a") if a.get("href", "").endswith(".jpg")]
+    originals = [
+        BASE + a["href"] for a in home.all("a") if a.get("href", "").endswith(".jpg")
+    ]
     assert len(originals) == len(images) == 27
-    assert sorted(n.text for n in xml.findall(".//{*}image/{*}loc")) == sorted(originals)
+    assert sorted(n.text for n in xml.findall(".//{*}image/{*}loc")) == sorted(
+        originals
+    )
     assert "Sitemap: " + BASE + "sitemap.xml" in (ROOT / "robots.txt").read_text()
     for icon in json.loads((ROOT / "manifest.json").read_text())["icons"]:
         files.add(icon["src"].lstrip("/"))
     for name in files:
-        assert (ROOT / name).is_file() and (ROOT / name).resolve().is_relative_to(ROOT), name
+        assert (ROOT / name).is_file() and (ROOT / name).resolve().is_relative_to(
+            ROOT
+        ), name
     return files
 
 
@@ -93,6 +118,7 @@ if __name__ == "__main__":
         if output.exists() and os.environ.get("NETLIFY") == "true":
             # Keep cached builds out of the new publish directory.
             import tempfile
+
             output.rename(Path(tempfile.mkdtemp(dir=ROOT)) / "previous")
         output.mkdir()
         for asset in assets:

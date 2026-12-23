@@ -35,11 +35,9 @@ if __name__ == "__main__":
     print("Starting render...")
 
     for y in range(canvas_pixels):
-
         world_y = half - pixel_size * y
 
         for x in range(canvas_pixels):
-
             world_x = -half + pixel_size * x
             position = point(world_x, world_y, wall_z)
 
