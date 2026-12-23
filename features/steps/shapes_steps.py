@@ -1,9 +1,9 @@
 from math import pi, sqrt
 
-from behave import *
+from behave import given, then, when
 
 from group import add_child, group
-from matrix import inverse, rotation_y, scaling, translation
+from matrix import rotation_y, scaling, translation
 from shape import (
     intersect,
     normal_at,

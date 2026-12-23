@@ -6,7 +6,6 @@ from tuple import color
 
 def set_pattern_transform(pattern, transform):
     pattern.transform = transform
-    return
 
 
 def world_to_object(shape, point):

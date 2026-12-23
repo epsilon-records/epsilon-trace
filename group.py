@@ -1,6 +1,10 @@
 from shape import intersect, shape
 
 
+class GroupNormalError(Exception):
+    """Raised when a group is asked for a surface normal it does not own."""
+
+
 def add_child(group, shape):
     shape.parent = group
     group.children.append(shape)
@@ -12,15 +16,15 @@ class group(shape):
         self.children = []
 
     def local_intersect(self, cube, ray):
-        xs = []
-        for child in self.children:
-            for intersection in intersect(child, ray):
-                xs.append(intersection)
-        xs = sorted(xs, key=lambda x: x.t)
-        return xs
+        xs = [
+            intersection
+            for child in self.children
+            for intersection in intersect(child, ray)
+        ]
+        return sorted(xs, key=lambda x: x.t)
 
     def local_normal_at(self, cube, point):
-        raise Exception
+        raise GroupNormalError("groups have no surface normal of their own")
 
 
 class static_mesh(group):
@@ -51,7 +55,7 @@ class static_mesh(group):
         while stack:
             bounds, items, children = stack.pop()
             near, far = -float("inf"), float("inf")
-            for (lo, hi), (o, d) in zip(bounds, axes):
+            for (lo, hi), (o, d) in zip(bounds, axes, strict=True):
                 if d == 0:
                     if o < lo or o > hi:
                         break

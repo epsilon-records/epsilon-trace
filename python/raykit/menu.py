@@ -1,6 +1,6 @@
 """Line-oriented terminal gallery."""
 
-from . import scenes, render, RenderError
+from . import RenderError, render, scenes
 
 
 def main():

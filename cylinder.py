@@ -32,11 +32,11 @@ class cylinder(shape):
             assert t[0] <= t[1]
 
             y0 = ray.origin.y + t0 * ray.direction.y
-            if cylinder.minimum < y0 and y0 < cylinder.maximum:
+            if cylinder.minimum < y0 < cylinder.maximum:
                 xs.append(intersection(t0, cylinder))
 
             y1 = ray.origin.y + t1 * ray.direction.y
-            if cylinder.minimum < y1 and y1 < cylinder.maximum:
+            if cylinder.minimum < y1 < cylinder.maximum:
                 xs.append(intersection(t1, cylinder))
 
         xs = self.intersect_caps(cylinder, ray, xs)

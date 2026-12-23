@@ -38,9 +38,9 @@ class canvas:
 
     def __str__(self):
         body = ""
-        for i in range(0, self.height):
+        for i in range(self.height):
             cur = ""
-            for j in range(0, self.width):
+            for j in range(self.width):
                 clamped = clamp(self.canvas[j][i])
                 cur += str(clamped.red)
                 if len(cur) >= 67 and j != self.width - 1:
@@ -79,9 +79,8 @@ class ppm:
         return self.header + "\n" + self.body + "\n"
 
     def write_file(self, filename):
-        f = open(filename, "w")
-        f.write(str(self))
-        f.close()
+        with open(filename, "w") as f:
+            f.write(str(self))
 
 
 if __name__ == "__main__":

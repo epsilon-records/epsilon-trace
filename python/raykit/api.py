@@ -6,6 +6,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from starlette.middleware.trustedhost import TrustedHostMiddleware
+
 from . import Preview, RenderError, scenes
 
 app = FastAPI(title="RayKit", version="0.1.0", docs_url=None, redoc_url=None)

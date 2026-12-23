@@ -1,6 +1,6 @@
 from math import pi, sqrt
 
-from behave import *
+from behave import given, then, when
 
 from camera import camera, ray_for_pixel, render
 from canvas import pixel_at

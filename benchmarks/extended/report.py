@@ -26,7 +26,7 @@ for case, n in sizes.items():
         expected.update(["original", "corrected"])
     assert runs.keys() == expected
 
-    def frame(engine):
+    def frame(engine, case=case):
         return np.array(Image.open(root / f"{case}-{engine}.png"), dtype=np.int16)
 
     rust = frame("rust1")

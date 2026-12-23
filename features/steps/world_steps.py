@@ -1,6 +1,6 @@
 from math import sqrt
 
-from behave import *
+from behave import given, then, when
 
 from matrix import scaling, translation
 from pattern import test_pattern
@@ -9,7 +9,6 @@ from ray import ray
 from shape import intersection, intersections
 from sphere import sphere
 from tuple import color, point, point_light, vector
-from util import LIMIT
 from world import (
     color_at,
     default_world,
@@ -34,7 +33,7 @@ def step_impl(context):
 
 @then("w has no light source")
 def step_impl(context):
-    assert context.w.light == None
+    assert context.w.light is None
 
 
 @given("light ← point_light(point(-10, 10, -10), color(1, 1, 1))")

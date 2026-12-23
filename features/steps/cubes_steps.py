@@ -1,4 +1,4 @@
-from behave import *
+from behave import given, then, when
 
 from cube import cube
 from ray import ray

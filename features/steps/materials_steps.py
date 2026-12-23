@@ -1,6 +1,6 @@
 from math import sqrt
 
-from behave import *
+from behave import given, then, when
 
 from material import material
 from pattern import stripe_pattern

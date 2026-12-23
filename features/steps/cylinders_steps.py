@@ -1,4 +1,4 @@
-from behave import *
+from behave import given, then, when
 
 from cylinder import cylinder
 from ray import ray
@@ -163,7 +163,7 @@ def step_impl(context):
 
 @then("cyl.closed = false")
 def step_impl(context):
-    assert context.cyl.closed == False
+    assert not context.cyl.closed
 
 
 @given("cyl.closed ← true")

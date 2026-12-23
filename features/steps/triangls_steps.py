@@ -1,4 +1,4 @@
-from behave import *
+from behave import given, then, when
 
 from ray import ray
 from triangle import triangle

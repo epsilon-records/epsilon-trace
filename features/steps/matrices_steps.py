@@ -1,4 +1,4 @@
-from behave import *
+from behave import given, then
 
 from matrix import (
     cofactor,
@@ -9,7 +9,6 @@ from matrix import (
     matrix,
     minor,
     submatrix,
-    translation,
     transpose,
 )
 from tuple import tuple
@@ -124,8 +123,9 @@ def step_impl(context):
 
 @then("A * B3 is the following 4x4 matrix:")
 def step_impl(context):
-    assert context.A * context.B3 == matrix(
-        20, 22, 50, 48, 44, 54, 114, 108, 40, 58, 110, 102, 16, 26, 46, 42
+    assert (
+        matrix(20, 22, 50, 48, 44, 54, 114, 108, 40, 58, 110, 102, 16, 26, 46, 42)
+        == context.A * context.B3
     )
 
 
@@ -183,7 +183,7 @@ def step_impl(context):
 
 @then("A5 = identity_matrix")
 def step_impl(context):
-    assert context.A5 == identity_matrix()
+    assert identity_matrix() == context.A5
 
 
 @given("the following 2x2 matrix A6:")
@@ -368,7 +368,7 @@ def step_impl(context):
 
 @then("B[2,3] = 105/532")
 def step_impl(context):
-    context.B.matrix[2][3] == 105 / 532
+    assert context.B.matrix[2][3] == 105 / 532
 
 
 @then("B is the following 4x4 matrix:")
