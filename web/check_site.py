@@ -3,8 +3,10 @@
 import argparse
 import json
 import os
+import re
 import shutil
 import xml.etree.ElementTree as ET
+from datetime import datetime
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -40,7 +42,42 @@ class Page(HTMLParser):
         return matches[0]
 
 
+def check_humans():
+    humans = (ROOT / "humans.txt").read_text()
+    team, site = humans.index("/* TEAM */"), humans.index("/* SITE */")
+    assert team < site
+    for section, required in (
+        (
+            humans[team:site],
+            (
+                "Founder/Engineer: Nathaniel Houk",
+                "Company: Epsilon Records",
+                "Location: Amsterdam, Netherlands",
+                "Contact: hello@epsilonrecords.com",
+            ),
+        ),
+        (
+            humans[site:],
+            (
+                "Language: English",
+                "Doctype: HTML5",
+                "Standards: HTML5, CSS3, JavaScript",
+                "Components: ",
+                "Software: ",
+            ),
+        ),
+    ):
+        for line in required:
+            assert line in section, line
+    updated = re.search(r"Last update: (\d{4}/\d{2}/\d{2})$", humans[site:], re.M)
+    assert updated
+    datetime.strptime(updated[1], "%Y/%m/%d")
+    headers = (ROOT / "_headers").read_text()
+    assert "/humans.txt\n  Content-Type: text/plain; charset=utf-8\n" in headers
+
+
 def check():
+    check_humans()
     home = Page(ROOT / "index.html")
     error = Page(ROOT / "404.html")
     files = {
@@ -48,6 +85,7 @@ def check():
         "404.html",
         "robots.txt",
         "llms.txt",
+        "humans.txt",
         "sitemap.xml",
         "_headers",
         "_redirects",
@@ -66,6 +104,7 @@ def check():
     error.one("meta", name="robots", content="noindex")
     assert not home.all("meta", name="robots")
     home.one("link", rel="canonical", href=BASE)
+    home.one("link", rel="author", href="/humans.txt", type="text/plain")
     home.one("meta", property="og:url", content=BASE)
     assert {node["@type"] for node in home.schema} >= {
         "WebSite",

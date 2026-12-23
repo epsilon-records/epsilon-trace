@@ -85,7 +85,7 @@ git clone https://github.com/epsilon-records/raykit.git
 cd raykit
 ~~~
 
-[Open the gallery](index.html) after cloning, or run `python3 -m http.server 8000 --bind 127.0.0.1` from the repository root and visit <http://127.0.0.1:8000/>. Choose a preview below for the 3840 × 2160 original. [Scene notes and reproduction commands](docs/noir.md) · [Static site files](web/README.md)
+[Open the gallery](index.html) after cloning, or run `python3 -m http.server 8000 --bind 127.0.0.1` from the repository root and visit <http://127.0.0.1:8000/>. Choose a preview below for the 3840 × 2160 original. [Scene notes and reproduction commands](docs/noir.md) · [Static site files](web/README.md) · [humans.txt](humans.txt)
 
 | Night Signals | 4K gallery |
 |---|---|
