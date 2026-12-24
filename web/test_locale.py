@@ -68,6 +68,16 @@ def check(browser, base):
         assert bool(calls) == (stored in ("en", "nl", "de") and path == "/")
         page.context.close()
 
+    # A click while the account is loading wins over the late answer.
+    page, _ = visit(browser, base, "en-US", stored="nl")
+    held = []
+    page.route(ACCOUNT, lambda route: held.append(route))
+    page.goto(base + "/#start")
+    page.locator(".languages a", has_text="English").click()
+    page.wait_for_timeout(2500)  # The lookup times out after 2 seconds.
+    assert held and page.url == base + "/#start", page.url
+    page.context.close()
+
     page, calls = visit(browser, base, "de-DE", account="de")
     page.goto(base + "/de/")
     expect(page.locator("html")).to_have_attribute("lang", "de")

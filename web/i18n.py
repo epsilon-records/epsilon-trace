@@ -15,6 +15,8 @@ TEXT_METAS = {"description", "title", "image:alt"}
 # Code, structured data and elements marked with their own language stay as written.
 VERBATIM = {"script", "pre"}
 NUMBER = re.compile(r"[\d,]+\.\d+")
+FIGURE = re.compile(r"\d+(?:[.,]\d+)*")
+SWAP = str.maketrans(",.", ".,")
 
 
 def catalog(locale):
@@ -35,7 +37,7 @@ class Translator:
     def text(self, raw):
         source = " ".join(html.unescape(raw).split())
         if NUMBER.fullmatch(source) and self.locale != "en":
-            return raw.replace(source, source.translate(str.maketrans(",.", ".,")))
+            return raw.replace(source, source.translate(SWAP))
         if not re.search(r"[^\W\d_]{2}|[^\W\d_] ", source) or source in self.keep:
             return raw
         self.seen.add(source)
@@ -151,5 +153,7 @@ def check():
             for term in keep:
                 if re.search(rf"\b{re.escape(term)}\b", english):
                     assert term in translation, (locale, term, english)
-            digits = [re.sub(r"\D", "", text) for text in (english, translation)]
-            assert digits[0] == digits[1], (locale, english)
+            numbers = [FIGURE.findall(text) for text in (english, translation)]
+            assert len(numbers[0]) == len(numbers[1]), (locale, english)
+            for ours, theirs in zip(*numbers, strict=True):
+                assert theirs in (ours, ours.translate(SWAP)), (locale, ours, theirs)

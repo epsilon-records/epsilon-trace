@@ -4,15 +4,7 @@ Open the root `index.html` directly or run `python3 -m http.server 8000 --bind 1
 
 Scroll through all 20 works or jump to `#night-signals` or `#day-studies`. Press Enter on a focused image to open it in 4K. Left and right arrow keys cycle through both collections. In the viewer, choose 100% and scroll to inspect details. Escape returns to the gallery.
 
-For static hosting, copy only the following paths with their directory layout intact. No compilation or external fonts are required.
-
-- `index.html`, `LICENSE`, `robots.txt`, `sitemap.xml`, `llms.txt`, `humans.txt`, `manifest.json`, `_headers`, `_redirects`
-- `404.html` and `404.css` at the site root for missing pages
-- `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`
-- `web/style.css`, `web/gallery.js`, `web/locale.js`, `web/fonts/`
-- `docs/bonus/*.jpg` for the seven bonus studies
-- `docs/images/noir/` and `docs/images/folio/` for the responsive previews
-- `images/noir/` and `images/folio/` for the original JPEGs
+For static hosting, run `CONTEXT=production python3 web/check_site.py --publish` and upload `dist/`, which includes the Dutch and German pages. Without `CONTEXT=production` the output tells search engines not to index it. No external fonts are required.
 
 Regenerate previews from the repository root with `cargo run --locked --example contact -- contact.preview.jpg docs/images/noir`. The two preview widths are 960 and 1920 pixels. Each one also has an AVIF copy, with the JPEG as fallback. Run `python web/avif.py` with Pillow installed after changing a preview. Barlow Condensed Bold is bundled from [Google Fonts](https://github.com/google/fonts/tree/main/ofl/barlowcondensed) under the [SIL Open Font License](fonts/OFL.txt).
 

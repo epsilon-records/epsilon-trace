@@ -54,6 +54,8 @@
     // A click on the selector wins over an account value that may not be saved yet.
     if (attempt(() => sessionStorage.getItem(JUST_CHOSEN))) return local;
     const saved = await account();
+    // The visitor may have used the selector while the account was loading.
+    if (attempt(() => sessionStorage.getItem(JUST_CHOSEN))) return stored() ?? local;
     if (saved) store(saved);
     return saved ?? local;
   }
