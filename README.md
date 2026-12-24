@@ -45,8 +45,13 @@ Open <http://127.0.0.1:8000/docs> to read the reference and send requests from t
 To require a key, set `RAYKIT_API_KEY` before starting the server and send it as `Authorization: Bearer`. A missing or wrong key returns `{"error":"unauthorized"}` (401). `/v1/version`, `/openapi.json` and `/docs` stay open. The reference page has a password field for the key and keeps it only in that tab's memory. The server sends no CORS headers, so pages on other sites cannot read its responses.
 
 ```sh
-RAYKIT_API_KEY="$(openssl rand -hex 32)" raykit-api
+export RAYKIT_API_KEY="$(openssl rand -hex 32)"
+raykit-api &
+# Once the server has started:
+curl -H "Authorization: Bearer $RAYKIT_API_KEY" http://127.0.0.1:8000/v1/scenes
 ```
+
+Run `echo "$RAYKIT_API_KEY"` in that shell to copy the key into the reference page or another client.
 
 For MCP, configure a stdio client to launch the installed executable with Cargo on its PATH. Example client configuration follows.
 
