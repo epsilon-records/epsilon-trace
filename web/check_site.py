@@ -76,6 +76,35 @@ def check_humans():
     assert "/humans.txt\n  Content-Type: text/plain; charset=utf-8\n" in headers
 
 
+def check_lighthouse():
+    # Python 3.11+. The Netlify build image may be older and skips this check.
+    import tomllib
+
+    config = tomllib.loads((ROOT / "netlify.toml").read_text())
+    gates = [
+        p for p in config["plugins"] if p["package"] == "@netlify/plugin-lighthouse"
+    ]
+    assert len(gates) == 1
+    assert gates[0]["inputs"] == {
+        "fail_deploy_on_score_thresholds": "true",
+        "thresholds": {
+            "performance": 1.0,
+            "accessibility": 1.0,
+            "best-practices": 1.0,
+            "seo": 1.0,
+        },
+    }
+
+
+def candidates(images):
+    return {
+        candidate.split()[0]
+        for image in images
+        for candidate in image.get("srcset", "").split(",")
+        if candidate
+    }
+
+
 def check():
     check_humans()
     home = Page(ROOT / "index.html")
@@ -119,19 +148,28 @@ def check():
             files.add(value[len(BASE) :])
     images = [a for a in home.all("img") if "src" in a]
     hero = images[0]
+    source = home.one("source", type="image/avif")
+    assert source["sizes"] == hero["sizes"]
+    assert source["srcset"] == hero["srcset"].replace(".jpg", ".avif")
     home.one(
-        "link", rel="preload", imagesrcset=hero["srcset"], imagesizes=hero["sizes"]
+        "link",
+        rel="preload",
+        type="image/avif",
+        imagesrcset=source["srcset"],
+        imagesizes=source["sizes"],
     )
+    files |= candidates([source, *images])
     for img in images:
         assert img["alt"].strip() and int(img["width"]) > 0 and int(img["height"]) > 0
         assert img is hero or img["loading"] == "lazy"
-        for candidate in img.get("srcset", "").split(","):
-            if candidate:
-                files.add(candidate.split()[0])
     xml = ET.parse(ROOT / "sitemap.xml")
     assert [n.text for n in xml.findall("{*}url/{*}loc")] == [BASE]
+    # Lighthouse flags links without a target, so every anchor needs an href.
+    assert all(a.get("href") for a in home.all("a"))
     originals = [
-        BASE + a["href"] for a in home.all("a") if a.get("href", "").endswith(".jpg")
+        BASE + a["href"]
+        for a in home.all("a")
+        if a["href"].endswith(".jpg") and a.get("id") != "download"
     ]
     assert len(originals) == len(images) == 27
     assert sorted(n.text for n in xml.findall(".//{*}image/{*}loc")) == sorted(
@@ -151,6 +189,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--publish", action="store_true")
     args = parser.parse_args()
+    if not args.publish:
+        check_lighthouse()
     assets = check()
     if args.publish:
         output = ROOT / "dist"

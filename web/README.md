@@ -14,8 +14,12 @@ For static hosting, copy only the following paths with their directory layout in
 - `docs/images/noir/` and `docs/images/folio/` for the responsive previews
 - `images/noir/` and `images/folio/` for the original JPEGs
 
-Regenerate previews from the repository root with `cargo run --locked --example contact -- contact.preview.jpg docs/images/noir`. The two preview widths are 960 and 1920 pixels. Barlow Condensed Bold is bundled from [Google Fonts](https://github.com/google/fonts/tree/main/ofl/barlowcondensed) under the [SIL Open Font License](fonts/OFL.txt).
+Regenerate previews from the repository root with `cargo run --locked --example contact -- contact.preview.jpg docs/images/noir`. The two preview widths are 960 and 1920 pixels. The first image, Last Exit, also has AVIF copies with a JPEG fallback. Recreate both from the JPEGs with Pillow's `save(path, quality=62, speed=4)` after changing it. Barlow Condensed Bold is bundled from [Google Fonts](https://github.com/google/fonts/tree/main/ofl/barlowcondensed) under the [SIL Open Font License](fonts/OFL.txt).
 
-Run `python3 web/check_site.py` with Python 3.9+ to validate the gallery. Netlify adds `--publish` to stage referenced assets in a fresh `dist/`. Nonproduction builds request no indexing. The wildcard robots policy allows public search and AI crawlers.
+Run `python3 web/check_site.py` with Python 3.11+ to validate the gallery. Netlify adds `--publish` to stage referenced assets in a fresh `dist/`. Nonproduction builds request no indexing. The wildcard robots policy allows public search and AI crawlers.
 
 `/humans.txt` follows the [humanstxt.org](https://humanstxt.org/) format and is served as `text/plain` from the site root; the homepage links to it with `<link rel="author" href="/humans.txt" type="text/plain">`. Edit `humans.txt` directly when the team or software list changes and update its `Last update` date.
+
+## Lighthouse gate
+
+Every Netlify build audits the staged site with `@netlify/plugin-lighthouse` and fails the deploy below 100 in performance, accessibility, best practices or SEO. The thresholds are in `netlify.toml`, and the default mobile profile applies. The plugin makes one run per build and has no median option. Read the scores and any failed audits in the deploy log. Fix the page instead of lowering a threshold.

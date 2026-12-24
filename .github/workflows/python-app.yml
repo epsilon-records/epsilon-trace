@@ -33,6 +33,11 @@ jobs:
         flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
     - name: Validate gallery
       run: python web/check_site.py
+    - name: Test gallery in Chromium
+      run: |
+        pip install playwright==1.66.1
+        playwright install --with-deps --only-shell chromium
+        python web/test_gallery.py
     - name: Test with behave
       run: |
         behave

@@ -6,8 +6,8 @@
     <title>Night Signals & Day Studies — RayKit</title>
     <meta name="theme-color" content="#101012" />
     <link rel="manifest" href="manifest.json" />
-    <link rel="preload" href="web/fonts/BarlowCondensed-Bold.ttf" as="font" type="font/ttf" crossorigin />
-    <link rel="preload" as="image" imagesrcset="docs/images/noir/last-exit.jpg 960w, docs/images/noir/last-exit-hd.jpg 1920w" imagesizes="(max-width:760px) 91vw, min(44vw, 780px)" fetchpriority="high" />
+    <link rel="preload" href="web/fonts/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" as="image" type="image/avif" imagesrcset="docs/images/noir/last-exit.avif 960w, docs/images/noir/last-exit-hd.avif 1920w" imagesizes="(max-width:760px) 91vw, min(44vw, 780px)" fetchpriority="high" />
     <link rel="stylesheet" href="web/style.css" />
     <script defer src="web/gallery.js"></script>
 
@@ -91,7 +91,10 @@
           <h2>Night Signals</h2>
           <div class="works">
             <a href="images/noir/last-exit.jpg">
-              <img width="960" height="540" fetchpriority="high" src="docs/images/noir/last-exit.jpg" srcset="docs/images/noir/last-exit.jpg 960w, docs/images/noir/last-exit-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="A red coupe waits at the last fuel stop under a striped sunset." />
+              <picture>
+                <source type="image/avif" srcset="docs/images/noir/last-exit.avif 960w, docs/images/noir/last-exit-hd.avif 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" />
+                <img width="960" height="540" fetchpriority="high" src="docs/images/noir/last-exit.jpg" srcset="docs/images/noir/last-exit.jpg 960w, docs/images/noir/last-exit-hd.jpg 1920w" sizes="(max-width:760px) 91vw, min(44vw, 780px)" alt="A red coupe waits at the last fuel stop under a striped sunset." />
+              </picture>
               <h3>Last Exit</h3>
               <b>4K ↗</b>
             </a>
@@ -309,7 +312,7 @@ cargo run --locked --release -- render last-exit --width 960 --height 540 --samp
         <button id="close" aria-label="Close viewer" autofocus>×</button>
       </div>
       <div id="pan" tabindex="0" aria-label="Image viewport"><img id="full" alt="" /></div>
-      <div class="bar"><button aria-label="Previous image" data-step="-1">←</button><button aria-label="Next image" data-step="1">→</button><button id="zoom">100%</button><a id="download" download>Save JPEG ↓</a></div>
+      <div class="bar"><button aria-label="Previous image" data-step="-1">←</button><button aria-label="Next image" data-step="1">→</button><button id="zoom">100%</button><a id="download" href="images/noir/last-exit.jpg" download>Save JPEG ↓</a></div>
       <p aria-live="polite" id="description"></p>
     </dialog>
   </body>

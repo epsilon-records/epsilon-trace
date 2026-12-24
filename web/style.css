@@ -1,8 +1,30 @@
 @font-face {
   font-family: Barlow;
-  src: url('fonts/BarlowCondensed-Bold.ttf');
+  src: url('fonts/BarlowCondensed-Bold.woff2') format('woff2');
   font-weight: 700;
   font-display: swap;
+}
+
+/* Local stand-ins matched to Barlow's width, so headings keep their size while it loads. */
+@font-face {
+  font-family: 'Barlow Arial';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'),
+    local('LiberationSans-Bold');
+  font-weight: 700;
+  size-adjust: 68.4%;
+  ascent-override: 146.2%;
+  descent-override: 29.2%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Barlow DejaVu';
+  src: local('DejaVu Sans Bold'), local('DejaVuSans-Bold');
+  font-weight: 700;
+  size-adjust: 61.8%;
+  ascent-override: 161.8%;
+  descent-override: 32.4%;
+  line-gap-override: 0%;
 }
 
 * {
@@ -66,6 +88,8 @@ header a,
 .brand {
   font:
     700 25px Barlow,
+    'Barlow Arial',
+    'Barlow DejaVu',
     sans-serif;
   text-transform: uppercase;
 }
@@ -121,6 +145,8 @@ h2,
 h3 {
   font:
     700 clamp(38px, 5vw, 88px) / 1 Barlow,
+    'Barlow Arial',
+    'Barlow DejaVu',
     sans-serif;
   text-transform: uppercase;
   margin: 16px 0;
@@ -191,6 +217,10 @@ img {
   align-items: center;
   text-decoration: none;
   cursor: zoom-in;
+}
+
+.works picture {
+  display: contents;
 }
 
 .works img {
