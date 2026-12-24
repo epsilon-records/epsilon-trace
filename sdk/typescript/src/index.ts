@@ -68,10 +68,22 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 async function toError(response: Response): Promise<RayKitError> {
-  const body: unknown = await response.json().catch(() => undefined);
+  const text = await response.text();
+  let body: unknown;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    // Not JSON, so not from the API.
+  }
   const code =
     isRecord(body) && typeof body.error === 'string' ? body.error : 'unexpected_response';
   return new RayKitError(code, response.status);
+}
+
+/** Read `Retry-After`, which holds seconds or an HTTP date. */
+function retryAfter(response: Response): number {
+  const value = response.headers.get('retry-after') ?? '';
+  return /^\d+$/.test(value) ? Number(value) * 1000 : Date.parse(value) - Date.now();
 }
 
 function pause(ms: number, signal: AbortSignal | undefined): Promise<void> {
@@ -150,15 +162,17 @@ export class RayKit {
     const signal = options?.signal;
     for (let attempt = 0; ; attempt += 1) {
       let error: RayKitError;
+      let status: number | undefined;
       let wait = 250 * 2 ** attempt;
       try {
         const response = await this.#attempt(path, body, signal);
+        status = response.status;
         if (response.ok) return await read(response);
         error = await toError(response);
-        const seconds = Number(response.headers.get('retry-after'));
-        if (seconds > 0) wait = Math.min(seconds, 30) * 1000;
+        const asked = retryAfter(response);
+        if (asked > 0) wait = Math.min(asked, 30_000);
       } catch (cause) {
-        error = this.#wrap(cause, signal);
+        error = this.#wrap(cause, signal, status);
       }
       // Every endpoint is free of side effects, so a repeat needs no idempotency key.
       const retry =
@@ -182,15 +196,15 @@ export class RayKit {
     });
   }
 
-  #wrap(cause: unknown, signal: AbortSignal | undefined): RayKitError {
+  #wrap(cause: unknown, signal: AbortSignal | undefined, status: number | undefined): RayKitError {
     if (cause instanceof RayKitError) return cause;
-    if (signal?.aborted) return new RayKitError('aborted', undefined, { cause });
+    if (signal?.aborted) return new RayKitError('aborted', status, { cause });
     if (cause instanceof DOMException && cause.name === 'TimeoutError') {
-      return new RayKitError('client_timeout', undefined, { cause });
+      return new RayKitError('client_timeout', status, { cause });
     }
     if (cause instanceof SyntaxError) {
-      return new RayKitError('unexpected_response', undefined, { cause });
+      return new RayKitError('unexpected_response', status, { cause });
     }
-    return new RayKitError('connection_failed', undefined, { cause });
+    return new RayKitError('connection_failed', status, { cause });
   }
 }
