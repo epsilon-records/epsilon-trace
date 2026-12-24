@@ -7,7 +7,7 @@ let index = 0;
 
 function zoom(actual) {
   get('full').classList.toggle('actual', actual);
-  get('zoom').textContent = actual ? 'Fit' : '100%';
+  get('zoom').textContent = actual ? get('zoom').dataset.fit : '100%';
   const pan = get('pan');
   pan.scrollTo((pan.scrollWidth - pan.clientWidth) / 2, (pan.scrollHeight - pan.clientHeight) / 2);
 }

@@ -9,14 +9,14 @@ For static hosting, copy only the following paths with their directory layout in
 - `index.html`, `LICENSE`, `robots.txt`, `sitemap.xml`, `llms.txt`, `humans.txt`, `manifest.json`, `_headers`, `_redirects`
 - `404.html` and `404.css` at the site root for missing pages
 - `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`
-- `web/style.css`, `web/gallery.js`, `web/fonts/`
+- `web/style.css`, `web/gallery.js`, `web/locale.js`, `web/fonts/`
 - `docs/bonus/*.jpg` for the seven bonus studies
 - `docs/images/noir/` and `docs/images/folio/` for the responsive previews
 - `images/noir/` and `images/folio/` for the original JPEGs
 
 Regenerate previews from the repository root with `cargo run --locked --example contact -- contact.preview.jpg docs/images/noir`. The two preview widths are 960 and 1920 pixels. Each one also has an AVIF copy, with the JPEG as fallback. Run `python web/avif.py` with Pillow installed after changing a preview. Barlow Condensed Bold is bundled from [Google Fonts](https://github.com/google/fonts/tree/main/ofl/barlowcondensed) under the [SIL Open Font License](fonts/OFL.txt).
 
-Run `python3 web/check_site.py` with Python 3.11+ to validate the gallery. Netlify adds `--publish` to stage referenced assets in a fresh `dist/`. Nonproduction builds request no indexing. The wildcard robots policy allows public search and AI crawlers.
+Run `python3 web/check_site.py` with Python 3.11+ to validate the gallery. Netlify adds `--publish` to stage referenced assets and the Dutch and German pages in a fresh `dist/`. See [Languages](../docs/i18n.md). Nonproduction builds request no indexing. The wildcard robots policy allows public search and AI crawlers.
 
 `/humans.txt` follows the [humanstxt.org](https://humanstxt.org/) format and is served as `text/plain` from the site root; the homepage links to it with `<link rel="author" href="/humans.txt" type="text/plain">`. Edit `humans.txt` directly when the team or software list changes and update its `Last update` date.
 

@@ -40,6 +40,8 @@ jobs:
         pip install playwright==1.66.1
         playwright install --only-shell chromium
         python web/test_gallery.py
+        python web/check_site.py --publish
+        python web/test_locale.py
     - name: Test with behave
       run: |
         behave

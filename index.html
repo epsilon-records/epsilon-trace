@@ -10,15 +10,23 @@
     <link rel="preload" as="image" type="image/avif" imagesrcset="docs/images/noir/last-exit.avif 960w, docs/images/noir/last-exit-hd.avif 1920w" imagesizes="(max-width:760px) 91vw, min(44vw, 780px)" fetchpriority="high" />
     <link rel="stylesheet" href="web/style.css" />
     <script defer src="web/gallery.js"></script>
+    <script defer src="web/locale.js"></script>
 
     <link rel="icon" href="favicon.ico" type="image/x-icon" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180" />
     <link rel="canonical" href="https://raykit.co/" />
+    <link rel="alternate" hreflang="en" href="https://raykit.co/" />
+    <link rel="alternate" hreflang="nl" href="https://raykit.co/nl/" />
+    <link rel="alternate" hreflang="de" href="https://raykit.co/de/" />
+    <link rel="alternate" hreflang="x-default" href="https://raykit.co/" />
     <link rel="author" href="/humans.txt" type="text/plain" />
     <meta name="description" content="Explore 20 works rendered with RayKit, a Rust CPU ray tracer. Browse Night Signals and Day Studies in 4K or run the engine locally." />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="RayKit" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="nl_NL" />
+    <meta property="og:locale:alternate" content="de_DE" />
     <meta property="og:title" content="Night Signals & Day Studies — RayKit" />
     <meta property="og:description" content="Explore 20 works rendered with RayKit, a Rust CPU ray tracer. Browse Night Signals and Day Studies in 4K or run the engine locally." />
     <meta property="og:url" content="https://raykit.co/" />
@@ -34,11 +42,13 @@
           {
             "@type": "WebSite",
             "url": "https://raykit.co/",
+            "inLanguage": "en",
             "name": "RayKit",
             "mainEntity": {
               "@type": "ImageGallery",
               "name": "Night Signals \u0026 Day Studies",
               "url": "https://raykit.co/#gallery",
+              "inLanguage": "en",
               "image": "https://raykit.co/docs/images/noir/last-exit-hd.jpg"
             },
             "publisher": {
@@ -362,14 +372,17 @@ cd raykit
 cargo run --locked --release -- render last-exit --width 960 --height 540 --samples 4 --depth 4 --gamma --tone --quality 98 --output last-exit.preview.jpg</code></pre>
       </section>
     </main>
-    <footer>© 2020 Nate Houk &nbsp; · &nbsp; Source-available under the <a href="LICENSE">MIT + NO CLAUDE License (MITNC-1.0)</a> &nbsp; · &nbsp; <a href="web/fonts/OFL.txt">Barlow font license</a><br /><a href="https://madebyepsilon.com/">Made with ❤️ by Epsilon</a></footer>
+    <footer>
+      © 2020 Nate Houk &nbsp; · &nbsp; Source-available under the <a href="LICENSE">MIT + NO CLAUDE License (MITNC-1.0)</a> &nbsp; · &nbsp; <a href="web/fonts/OFL.txt">Barlow font license</a><br /><a href="https://madebyepsilon.com/">Made with ❤️ by Epsilon</a>
+      <div class="languages" role="navigation" aria-label="Language"><a href="/" hreflang="en" lang="en" aria-current="page">English</a><a href="/nl/" hreflang="nl" lang="nl">Nederlands</a><a href="/de/" hreflang="de" lang="de">Deutsch</a></div>
+    </footer>
     <dialog aria-labelledby="title">
       <div class="bar">
         <h2 id="title"></h2>
         <button id="close" aria-label="Close viewer" autofocus>×</button>
       </div>
       <div id="pan" tabindex="0" aria-label="Image viewport"><img id="full" alt="" /></div>
-      <div class="bar"><button aria-label="Previous image" data-step="-1">←</button><button aria-label="Next image" data-step="1">→</button><button id="zoom">100%</button><a id="download" href="images/noir/last-exit.jpg" download>Save JPEG ↓</a></div>
+      <div class="bar"><button aria-label="Previous image" data-step="-1">←</button><button aria-label="Next image" data-step="1">→</button><button id="zoom" data-fit="Fit">100%</button><a id="download" href="images/noir/last-exit.jpg" download>Save JPEG ↓</a></div>
       <p aria-live="polite" id="description"></p>
     </dialog>
   </body>

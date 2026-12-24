@@ -10,6 +10,8 @@ from datetime import datetime
 from html.parser import HTMLParser
 from pathlib import Path
 
+import i18n
+
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://raykit.co/"
 
@@ -19,7 +21,7 @@ class Page(HTMLParser):
         super().__init__()
         self.tags = []
         self.schema = []
-        self.feed(path.read_text())
+        self.feed(path.read_text() if isinstance(path, Path) else path)
         self.close()
 
     def handle_starttag(self, tag, attrs):
@@ -59,7 +61,7 @@ def check_humans():
         (
             humans[site:],
             (
-                "Language: English",
+                "Language: English, Dutch, German",
                 "Doctype: HTML5",
                 "Standards: HTML5, CSS3, JavaScript",
                 "Components: ",
@@ -96,6 +98,38 @@ def check_lighthouse():
     }
 
 
+def check_locales(home):
+    """Every language needs the same structure, reciprocal links and its own metadata."""
+    i18n.check()
+    localized = i18n.pages()
+    links = {
+        "en": BASE,
+        "nl": BASE + "nl/",
+        "de": BASE + "de/",
+        "x-default": BASE,
+    }
+    for locale, og in i18n.LOCALES.items():
+        page = home if locale == "en" else Page(localized[f"{locale}/index.html"])
+        assert [tag for tag, _ in page.tags] == [tag for tag, _ in home.tags]
+        page.one("html", lang=locale)
+        page.one("link", rel="canonical", href=links[locale])
+        page.one("meta", property="og:url", content=links[locale])
+        page.one("meta", property="og:locale", content=og)
+        others = {
+            a["content"] for a in page.all("meta", property="og:locale:alternate")
+        }
+        assert others == set(i18n.LOCALES.values()) - {og}
+        assert {
+            a["hreflang"]: a["href"] for a in page.all("link", rel="alternate")
+        } == links
+        site = next(node for node in page.schema if node["@type"] == "WebSite")
+        assert site["inLanguage"] == site["mainEntity"]["inLanguage"] == locale
+        assert site["url"] == links[locale]
+        current = [a for a in page.all("a") if a.get("aria-current") == "page"]
+        assert [a["hreflang"] for a in current] == [locale]
+    return links
+
+
 def candidates(images):
     return {
         candidate.split()[0]
@@ -128,7 +162,9 @@ def check():
             url = attrs.get("src") or attrs.get("href", "")
             if url.startswith("#"):
                 assert any(a.get("id") == url[1:] for _, a in page.tags), url
-            elif url.strip("/") and not url.startswith("https://"):
+            elif url.strip("/") not in ("", "nl", "de") and not url.startswith(
+                "https://"
+            ):
                 files.add(url.lstrip("/"))
     error.one("meta", name="robots", content="noindex")
     assert not home.all("meta", name="robots")
@@ -165,7 +201,13 @@ def check():
         assert img["alt"].strip() and int(img["width"]) > 0 and int(img["height"]) > 0
         assert img is hero or img["loading"] == "lazy"
     xml = ET.parse(ROOT / "sitemap.xml")
-    assert [n.text for n in xml.findall("{*}url/{*}loc")] == [BASE]
+    links = check_locales(home)
+    entries = xml.findall("{*}url")
+    assert [n.find("{*}loc").text for n in entries] == [BASE, links["nl"], links["de"]]
+    for entry in entries:
+        assert {
+            n.attrib["hreflang"]: n.attrib["href"] for n in entry.findall("{*}link")
+        } == links
     # Lighthouse flags links without a target, so every anchor needs an href.
     assert all(a.get("href") for a in home.all("a"))
     originals = [
@@ -205,6 +247,9 @@ if __name__ == "__main__":
         for asset in assets:
             (output / asset).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / asset, output / asset)
+        for name, page in i18n.pages().items():
+            (output / name).parent.mkdir(exist_ok=True)
+            (output / name).write_text(page)
         if os.environ.get("CONTEXT") != "production":
             with (output / "_headers").open("a") as headers:
                 headers.write("/*\n  X-Robots-Tag: noindex\n")
