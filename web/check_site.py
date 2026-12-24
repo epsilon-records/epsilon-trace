@@ -11,6 +11,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 import i18n
+import releases
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://raykit.co/"
@@ -130,6 +131,17 @@ def check_locales(home):
     return links
 
 
+def check_releases():
+    notes = Page(releases.page())
+    for tag in ("title", "main", "h1"):
+        notes.one(tag)
+    notes.one("meta", name="description")
+    notes.one("link", rel="canonical", href=BASE + "releases/")
+    assert notes.all("h2"), "CHANGELOG.md has no release"
+    files = {a.get("href") for t, a in notes.tags if t in ("a", "link")}
+    return {url.strip("/") for url in files if not url.startswith("https://")} - {""}
+
+
 def candidates(images):
     return {
         candidate.split()[0]
@@ -143,7 +155,7 @@ def check():
     check_humans()
     home = Page(ROOT / "index.html")
     error = Page(ROOT / "404.html")
-    files = {
+    files = check_releases() | {
         "index.html",
         "404.html",
         "robots.txt",
@@ -162,9 +174,12 @@ def check():
             url = attrs.get("src") or attrs.get("href", "")
             if url.startswith("#"):
                 assert any(a.get("id") == url[1:] for _, a in page.tags), url
-            elif url.strip("/") not in ("", "nl", "de") and not url.startswith(
-                "https://"
-            ):
+            elif url.strip("/") not in (
+                "",
+                "nl",
+                "de",
+                "releases",
+            ) and not url.startswith("https://"):
                 files.add(url.lstrip("/"))
     error.one("meta", name="robots", content="noindex")
     assert not home.all("meta", name="robots")
@@ -203,8 +218,13 @@ def check():
     xml = ET.parse(ROOT / "sitemap.xml")
     links = check_locales(home)
     entries = xml.findall("{*}url")
-    assert [n.find("{*}loc").text for n in entries] == [BASE, links["nl"], links["de"]]
-    for entry in entries:
+    assert [n.find("{*}loc").text for n in entries] == [
+        BASE,
+        links["nl"],
+        links["de"],
+        BASE + "releases/",
+    ]
+    for entry in entries[:3]:
         assert {
             n.attrib["hreflang"]: n.attrib["href"] for n in entry.findall("{*}link")
         } == links
@@ -247,7 +267,9 @@ if __name__ == "__main__":
         for asset in assets:
             (output / asset).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / asset, output / asset)
-        for name, page in i18n.pages().items():
+        for name, page in (
+            i18n.pages() | {"releases/index.html": releases.page()}
+        ).items():
             (output / name).parent.mkdir(exist_ok=True)
             (output / name).write_text(page)
         if os.environ.get("CONTEXT") != "production":

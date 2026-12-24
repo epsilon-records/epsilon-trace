@@ -101,6 +101,22 @@ def check(browser, base):
     page.context.close()
 
 
+def check_releases(browser, base):
+    for path, link in (
+        ("/", "Release notes"),
+        ("/nl/", "Releaseopmerkingen"),
+        ("/de/", "Versionshinweise"),
+    ):
+        page = browser.new_page(viewport={"width": 390, "height": 844})
+        page.goto(base + path)
+        page.get_by_role("link", name=link).click()
+        page.wait_for_url(base + "/releases/")
+        expect(page.locator("h1")).to_have_text("Release notes")
+        expect(page.locator("h2").first).to_be_visible()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.close()
+
+
 if __name__ == "__main__":
     handler = partial(Quiet, directory=DIST)
     server = Server(("127.0.0.1", 0), handler)
@@ -108,5 +124,6 @@ if __name__ == "__main__":
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         check(browser, f"http://127.0.0.1:{server.server_port}")
+        check_releases(browser, f"http://127.0.0.1:{server.server_port}")
         browser.close()
     print("Language routing passed")

@@ -6,6 +6,8 @@
 
 A native Rust renderer built from a Python implementation of Jamis Buck’s *The Ray Tracer Challenge*. The camera follows the nave past paired bronze spheres toward a refracting crystal. The arches, layered dial and orbiting beads are procedural. The floor reflects the scene through recursive rays.
 
+See the [release notes](CHANGELOG.md) for what changed.
+
 ## Local interfaces
 
 From a checkout with stable Rust and Python 3.11+, install both packages into your local environment. Keep the Cargo bin directory on PATH. The Python package runs the matching trusted `ray-tracer` executable locally.
