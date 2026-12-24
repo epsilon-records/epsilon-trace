@@ -30,11 +30,11 @@ For Python, `python -m pip install .` suffices after installing the CLI. [Python
 
 ### REST and MCP
 
-Run `raykit-api` and use a second terminal. The [OpenAPI contract](docs/openapi.json) is served at `/openapi.json`.
+Run `raykit-api` and use a second terminal. The [OpenAPI contract](docs/openapi.json) is served at `/openapi.json`. Paths start with `/v1`. The original `/scenes` and `/render` still work but are deprecated and end on 24 December 2027. See the [versioning policy](docs/api-versioning.md).
 
 ```sh
-curl -f http://127.0.0.1:8000/scenes
-curl -f http://127.0.0.1:8000/render -H 'Content-Type: application/json' \
+curl -f http://127.0.0.1:8000/v1/scenes
+curl -f http://127.0.0.1:8000/v1/render -H 'Content-Type: application/json' \
   -d '{"scene":"sphere","width":160,"height":90}' -o sphere.jpg
 ```
 
