@@ -19,7 +19,7 @@ check: format lint
 format:
 	cargo fmt --all -- --check
 	ruff format --check .
-	npx --no-install prettier --check "**/*.{html,css,js,json}"
+	npx --no-install prettier --check "**/*.{html,css,js,json,ts}"
 
 lint:
 	cargo clippy --locked --all-targets --all-features -- -D warnings
@@ -29,9 +29,10 @@ lint:
 	actionlint
 	npx --no-install eslint .
 	npx --no-install stylelint "**/*.css"
-	npx --no-install tsc --noEmit
+	npm run typecheck
 
 test:
 	python3 web/check_site.py
 	python3 -m unittest test_obj
+	npm test --workspaces
 	cargo test --locked --all-targets

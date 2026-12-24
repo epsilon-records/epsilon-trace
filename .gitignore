@@ -141,3 +141,6 @@ node_modules/
 
 # Ruff cache
 .ruff_cache/
+
+# SDK package output
+/sdk/typescript/LICENSE
