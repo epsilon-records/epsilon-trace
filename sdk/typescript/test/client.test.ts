@@ -127,6 +127,13 @@ void test('repeats the original request', async () => {
   );
 });
 
+void test('reports a request that JSON cannot hold', async () => {
+  const { client, calls } = setup([]);
+  const request = { scene: 'sphere', extra: 1n };
+  await assert.rejects(client.render(request), code('invalid_request', undefined));
+  assert.equal(calls.length, 0);
+});
+
 void test('releases a response it rejects', async () => {
   let cancelled = false;
   const body = new ReadableStream({

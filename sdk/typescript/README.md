@@ -53,7 +53,7 @@ The server accepts one render at a time and answers `busy` to others. The client
 Every failure is a `RayKitError` with a `code`, and a `status` if the server answered.
 
 - From the API: `invalid_request`, `unauthorized`, `busy`, `renderer_unavailable`, `timeout`
-- From the client: `connection_failed`, `client_timeout`, `aborted`, `unexpected_response`
+- From the client: `connection_failed`, `client_timeout`, `aborted`, `unexpected_response`, and `invalid_request` without a `status` if the request cannot be written as JSON
 
 A later 1.x server may add codes, so handle unknown ones by `status`.
 

@@ -163,7 +163,12 @@ export class RayKit {
   ): Promise<T> {
     const signal = options?.signal;
     // Retries must send the original request, even if the caller changes the object.
-    const payload = body && JSON.stringify(body);
+    let payload: string | undefined;
+    try {
+      payload = body && JSON.stringify(body);
+    } catch (cause) {
+      throw new RayKitError('invalid_request', undefined, { cause });
+    }
     for (let attempt = 0; ; attempt += 1) {
       let error: RayKitError;
       let status: number | undefined;
