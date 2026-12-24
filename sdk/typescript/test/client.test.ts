@@ -84,6 +84,34 @@ void test('retries a busy server, a rate limit and a failed connection', async (
   }
 });
 
+void test('waits for a Retry-After date', async () => {
+  const date = new Date(Date.now() + 2000).toUTCString();
+  const { client } = setup([
+    new Response('slow down', { status: 429, headers: { 'Retry-After': date } }),
+    json([]),
+  ]);
+  const start = Date.now();
+  await client.scenes();
+  assert.ok(Date.now() - start > 700);
+});
+
+void test('reports a cancelled error response as aborted', async () => {
+  const control = new AbortController();
+  const body = new ReadableStream({
+    start: (stream) => {
+      control.signal.addEventListener('abort', () => {
+        stream.error(control.signal.reason);
+      });
+    },
+  });
+  const { client } = setup([new Response(body, { status: 503 })]);
+  const waiting = client.scenes({ signal: control.signal });
+  setTimeout(() => {
+    control.abort();
+  }, 20);
+  await assert.rejects(waiting, code('aborted', 503));
+});
+
 void test('stops after maxRetries', async () => {
   const { client, calls } = setup(
     [json({ error: 'busy' }, { status: 503 }), json({ error: 'busy' }, { status: 503 })],
@@ -108,7 +136,7 @@ void test('does not retry other errors', async () => {
 
 void test('rejects responses that are not the API', async () => {
   const page = () => new Response('<html>', { headers: { 'Content-Type': 'text/html' } });
-  await assert.rejects(setup([page()]).client.scenes(), code('unexpected_response'));
+  await assert.rejects(setup([page()]).client.scenes(), code('unexpected_response', 200));
   await assert.rejects(
     setup([page()]).client.render({ scene: 'sphere' }),
     code('unexpected_response', 200),
