@@ -95,8 +95,13 @@ function operation(method, path, details, contract) {
     event.preventDefault();
     const button = form.querySelector('button');
     button.disabled = true;
-    await send(method, path, input?.value, secured, output);
-    button.disabled = false;
+    try {
+      await send(method, path, input?.value, secured, output);
+    } catch {
+      output.append(make('p', 'The response ended early. Send the request again.'));
+    } finally {
+      button.disabled = false;
+    }
   };
   section.append(form, output);
   return section;

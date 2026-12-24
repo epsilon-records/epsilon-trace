@@ -1,6 +1,7 @@
 """Drive the API reference page in Chromium against a real server."""
 
 import os
+import socket
 import subprocess
 import time
 import urllib.request
@@ -58,6 +59,18 @@ def check(page):
         expect(scenes.get_by_role("status")).to_contain_text(text)
         page.unroute("**/v1/scenes")
 
+    # A connection lost after the headers must not leave the button disabled.
+    page.evaluate("""() => {
+        const real = window.fetch;
+        window.fetch = async () => {
+            window.fetch = real;
+            return new Response(new ReadableStream({ start: (c) => c.error() }));
+        };
+    }""")
+    scenes.get_by_role("button", name="Send request").click()
+    expect(scenes.get_by_role("status")).to_contain_text("ended early")
+    expect(scenes.get_by_role("button", name="Send request")).to_be_enabled()
+
     # The key reaches this server's Authorization header and nothing else.
     assert KEY not in page.content() + page.url + "".join(logs)
     stored = "localStorage.length + sessionStorage.length + document.cookie.length"
@@ -74,11 +87,15 @@ def check(page):
 
 
 def main():
+    with socket.socket() as probe:
+        if probe.connect_ex(("127.0.0.1", 8000)) == 0:
+            raise SystemExit("Port 8000 is in use. Stop that server first.")
     server = subprocess.Popen(["raykit-api"], env=os.environ | {"RAYKIT_API_KEY": KEY})
     try:
         for attempt in range(60):
             try:
                 urllib.request.urlopen(BASE + "/v1/version", timeout=2).close()
+                assert server.poll() is None, "raykit-api exited"
                 break
             except OSError:
                 if attempt == 59 or server.poll() is not None:
