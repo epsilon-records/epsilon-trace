@@ -21,6 +21,7 @@ raykit-tui = "raykit.menu:main"
 [tool.setuptools]
 packages = ["raykit"]
 package-dir = {"" = "python"}
+package-data = {raykit = ["docs/*"]}
 
 [tool.ruff]
 target-version = "py311"
