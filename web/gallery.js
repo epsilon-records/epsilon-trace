@@ -1,5 +1,7 @@
+/** @param {string} id @returns {any} The markup has every id used here. */
 const get = (id) => document.getElementById(id);
-const frames = [...document.querySelectorAll('.works a')];
+/** @type {NodeListOf<HTMLAnchorElement>} */
+const frames = document.querySelectorAll('.works a');
 const viewer = document.querySelector('dialog');
 let index = 0;
 
@@ -31,7 +33,7 @@ frames.forEach(
       viewer.showModal();
     }),
 );
-document.querySelectorAll('[data-step]').forEach((button) => {
+document.querySelectorAll('[data-step]').forEach((/** @type {HTMLElement} */ button) => {
   button.onclick = () => show(index + Number(button.dataset.step));
 });
 get('close').onclick = () => viewer.close();

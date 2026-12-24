@@ -148,17 +148,19 @@ def check():
             files.add(value[len(BASE) :])
     images = [a for a in home.all("img") if "src" in a]
     hero = images[0]
-    source = home.one("source", type="image/avif")
-    assert source["sizes"] == hero["sizes"]
-    assert source["srcset"] == hero["srcset"].replace(".jpg", ".avif")
+    responsive = [a for a in images if "srcset" in a]
+    sources = home.all("source", type="image/avif")
+    assert [(a["sizes"], a["srcset"]) for a in sources] == [
+        (a["sizes"], a["srcset"].replace(".jpg", ".avif")) for a in responsive
+    ]
     home.one(
         "link",
         rel="preload",
         type="image/avif",
-        imagesrcset=source["srcset"],
-        imagesizes=source["sizes"],
+        imagesrcset=sources[0]["srcset"],
+        imagesizes=sources[0]["sizes"],
     )
-    files |= candidates([source, *images])
+    files |= candidates(sources + images)
     for img in images:
         assert img["alt"].strip() and int(img["width"]) > 0 and int(img["height"]) > 0
         assert img is hero or img["loading"] == "lazy"

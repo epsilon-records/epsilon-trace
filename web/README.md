@@ -14,7 +14,7 @@ For static hosting, copy only the following paths with their directory layout in
 - `docs/images/noir/` and `docs/images/folio/` for the responsive previews
 - `images/noir/` and `images/folio/` for the original JPEGs
 
-Regenerate previews from the repository root with `cargo run --locked --example contact -- contact.preview.jpg docs/images/noir`. The two preview widths are 960 and 1920 pixels. The first image, Last Exit, also has AVIF copies with a JPEG fallback. Recreate both from the JPEGs with Pillow's `save(path, quality=62, speed=4)` after changing it. Barlow Condensed Bold is bundled from [Google Fonts](https://github.com/google/fonts/tree/main/ofl/barlowcondensed) under the [SIL Open Font License](fonts/OFL.txt).
+Regenerate previews from the repository root with `cargo run --locked --example contact -- contact.preview.jpg docs/images/noir`. The two preview widths are 960 and 1920 pixels. Each one also has an AVIF copy, with the JPEG as fallback. Run `python web/avif.py` with Pillow installed after changing a preview. Barlow Condensed Bold is bundled from [Google Fonts](https://github.com/google/fonts/tree/main/ofl/barlowcondensed) under the [SIL Open Font License](fonts/OFL.txt).
 
 Run `python3 web/check_site.py` with Python 3.11+ to validate the gallery. Netlify adds `--publish` to stage referenced assets in a fresh `dist/`. Nonproduction builds request no indexing. The wildcard robots policy allows public search and AI crawlers.
 
