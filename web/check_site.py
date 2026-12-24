@@ -22,7 +22,7 @@ class Page(HTMLParser):
         super().__init__()
         self.tags = []
         self.schema = []
-        self.feed(path.read_text() if isinstance(path, Path) else path)
+        self.feed(path.read_text(encoding="utf-8") if isinstance(path, Path) else path)
         self.close()
 
     def handle_starttag(self, tag, attrs):
@@ -46,7 +46,7 @@ class Page(HTMLParser):
 
 
 def check_humans():
-    humans = (ROOT / "humans.txt").read_text()
+    humans = (ROOT / "humans.txt").read_text(encoding="utf-8")
     team, site = humans.index("/* TEAM */"), humans.index("/* SITE */")
     assert team < site
     for section, required in (
@@ -75,7 +75,7 @@ def check_humans():
     updated = re.search(r"Last update: (\d{4}/\d{2}/\d{2})$", humans[site:], re.M)
     assert updated
     datetime.strptime(updated[1], "%Y/%m/%d")
-    headers = (ROOT / "_headers").read_text()
+    headers = (ROOT / "_headers").read_text(encoding="utf-8")
     assert "/humans.txt\n  Content-Type: text/plain; charset=utf-8\n" in headers
 
 
@@ -83,7 +83,7 @@ def check_lighthouse():
     # Python 3.11+. The Netlify build image may be older and skips this check.
     import tomllib
 
-    config = tomllib.loads((ROOT / "netlify.toml").read_text())
+    config = tomllib.loads((ROOT / "netlify.toml").read_text(encoding="utf-8"))
     gates = [
         p for p in config["plugins"] if p["package"] == "@netlify/plugin-lighthouse"
     ]
@@ -239,8 +239,12 @@ def check():
     assert sorted(n.text for n in xml.findall(".//{*}image/{*}loc")) == sorted(
         originals
     )
-    assert "Sitemap: " + BASE + "sitemap.xml" in (ROOT / "robots.txt").read_text()
-    for icon in json.loads((ROOT / "manifest.json").read_text())["icons"]:
+    assert "Sitemap: " + BASE + "sitemap.xml" in (ROOT / "robots.txt").read_text(
+        encoding="utf-8"
+    )
+    for icon in json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))[
+        "icons"
+    ]:
         files.add(icon["src"].lstrip("/"))
     for name in files:
         assert (ROOT / name).is_file() and (ROOT / name).resolve().is_relative_to(
@@ -271,8 +275,8 @@ if __name__ == "__main__":
             i18n.pages() | {"releases/index.html": releases.page()}
         ).items():
             (output / name).parent.mkdir(exist_ok=True)
-            (output / name).write_text(page)
+            (output / name).write_text(page, encoding="utf-8")
         if os.environ.get("CONTEXT") != "production":
-            with (output / "_headers").open("a") as headers:
+            with (output / "_headers").open("a", encoding="utf-8") as headers:
                 headers.write("/*\n  X-Robots-Tag: noindex\n")
     print(f"Verified {len(assets)} gallery files")

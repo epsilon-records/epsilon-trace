@@ -59,7 +59,7 @@ def page():
             notes.append("<ul>\n" + "\n".join(items) + "\n</ul>")
             items.clear()
 
-    for line in (ROOT / "CHANGELOG.md").read_text().splitlines():
+    for line in (ROOT / "CHANGELOG.md").read_text(encoding="utf-8").splitlines():
         if line.startswith("- "):
             items.append(f"<li>{inline(line[2:])}</li>")
         elif line:

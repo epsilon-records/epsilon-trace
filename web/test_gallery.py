@@ -19,7 +19,7 @@ def check(page):
         str(path.relative_to(root)) for path in (root / "docs/bonus").glob("*.jpg")
     }
     assert len(renders) == 7
-    readme = (root / "README.md").read_text()
+    readme = (root / "README.md").read_text(encoding="utf-8")
     studies = page.locator("#bonus .studies a")
     expect(studies).to_have_count(len(renders))
     for link in studies.all():

@@ -112,6 +112,35 @@ void test('reports a cancelled error response as aborted', async () => {
   await assert.rejects(waiting, code('aborted', 503));
 });
 
+void test('repeats the original request', async () => {
+  const { client, calls } = setup([
+    json({ error: 'busy' }, { status: 503 }),
+    new Response('jpeg', { headers: { 'Content-Type': 'image/jpeg' } }),
+  ]);
+  const request = { scene: 'sphere' };
+  const image = client.render(request);
+  request.scene = 'teapot';
+  await image;
+  assert.deepEqual(
+    calls.map(({ init }) => init.body),
+    ['{"scene":"sphere"}', '{"scene":"sphere"}'],
+  );
+});
+
+void test('releases a response it rejects', async () => {
+  let cancelled = false;
+  const body = new ReadableStream({
+    cancel: () => {
+      cancelled = true;
+    },
+  });
+  await assert.rejects(
+    setup([new Response(body)]).client.render({ scene: 'sphere' }),
+    code('unexpected_response', 200),
+  );
+  assert.ok(cancelled);
+});
+
 void test('stops after maxRetries', async () => {
   const { client, calls } = setup(
     [json({ error: 'busy' }, { status: 503 }), json({ error: 'busy' }, { status: 503 })],

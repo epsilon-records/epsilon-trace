@@ -20,11 +20,15 @@ SWAP = str.maketrans(",.", ".,")
 
 
 def catalog(locale):
-    return json.loads((ROOT / f"web/i18n/{locale}.json").read_text())
+    return json.loads((ROOT / f"web/i18n/{locale}.json").read_text(encoding="utf-8"))
 
 
 def glossary():
-    return set(json.loads((ROOT / "web/i18n/glossary.json").read_text())["keep"])
+    return set(
+        json.loads((ROOT / "web/i18n/glossary.json").read_text(encoding="utf-8"))[
+            "keep"
+        ]
+    )
 
 
 class Translator:
@@ -103,7 +107,7 @@ def swap(page, old, new, count=1):
 
 
 def localize(locale, name="index.html"):
-    page = Translator(locale).page((ROOT / name).read_text())
+    page = Translator(locale).page((ROOT / name).read_text(encoding="utf-8"))
     page = swap(page, '<html lang="en">', f'<html lang="{locale}">')
     if name != "index.html":
         return page.replace('href="/"', f'href="/{locale}/"')
@@ -138,7 +142,7 @@ def pages():
 def check():
     source = Translator("en")
     for name in ("index.html", "404.html"):
-        source.page((ROOT / name).read_text())
+        source.page((ROOT / name).read_text(encoding="utf-8"))
     keep = sorted(source.keep, key=len, reverse=True)
     for locale in LOCALES:
         if locale == "en":

@@ -9,8 +9,8 @@ import time
 from canvas import canvas, canvas_to_ppm, write_pixel
 from material import material
 from ray import position, ray
-from shape import hit, normal_at
-from sphere import intersect, sphere
+from shape import hit, intersect, normal_at
+from sphere import sphere
 from tuple import color, normalize, point, point_light
 from world import lighting
 

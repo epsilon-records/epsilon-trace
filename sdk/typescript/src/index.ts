@@ -131,6 +131,8 @@ export class RayKit {
   async render(request: RenderRequest, options?: RequestOptions): Promise<Uint8Array> {
     return this.#send('/render', request, options, async (response) => {
       if (response.headers.get('content-type')?.split(';')[0] !== 'image/jpeg') {
+        // An unread body would hold the connection open.
+        await response.body?.cancel().catch(() => undefined);
         throw new RayKitError('unexpected_response', response.status);
       }
       return new Uint8Array(await response.arrayBuffer());
@@ -160,12 +162,14 @@ export class RayKit {
     read: (response: Response) => Promise<T>,
   ): Promise<T> {
     const signal = options?.signal;
+    // Retries must send the original request, even if the caller changes the object.
+    const payload = body && JSON.stringify(body);
     for (let attempt = 0; ; attempt += 1) {
       let error: RayKitError;
       let status: number | undefined;
       let wait = 250 * 2 ** attempt;
       try {
-        const response = await this.#attempt(path, body, signal);
+        const response = await this.#attempt(path, payload, signal);
         status = response.status;
         if (response.ok) return await read(response);
         error = await toError(response);
@@ -182,7 +186,7 @@ export class RayKit {
     }
   }
 
-  #attempt(path: string, body: object | undefined, signal: AbortSignal | undefined) {
+  #attempt(path: string, body: string | undefined, signal: AbortSignal | undefined) {
     const headers: Record<string, string> = {};
     if (body) headers['Content-Type'] = 'application/json';
     if (this.#key) headers.Authorization = `Bearer ${this.#key}`;
@@ -190,7 +194,7 @@ export class RayKit {
     return this.#fetch(`${this.#base}/${API_MAJOR}${path}`, {
       method: body ? 'POST' : 'GET',
       headers,
-      ...(body && { body: JSON.stringify(body) }),
+      ...(body && { body }),
       redirect: 'error',
       signal: signal ? AbortSignal.any([signal, limit]) : limit,
     });

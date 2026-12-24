@@ -60,22 +60,34 @@
     return saved ?? local;
   }
 
+  function choose(/** @type {string} */ language) {
+    store(language);
+    attempt(() => sessionStorage.setItem(JUST_CHOSEN, '1'));
+    void account({
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ language }),
+      keepalive: true,
+    });
+  }
+
   document.querySelectorAll('.languages a').forEach((/** @type {HTMLAnchorElement} */ link) => {
+    // Mark the English link, so / knows it was chosen however the link is opened.
+    if (link.hreflang === 'en') link.search = '?lang=en';
     link.addEventListener('click', () => {
-      store(link.hreflang);
-      attempt(() => sessionStorage.setItem(JUST_CHOSEN, '1'));
-      void account({
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ language: link.hreflang }),
-        keepalive: true,
-      });
+      if (link.hreflang !== 'en') choose(link.hreflang);
       link.hash = location.hash;
     });
   });
 
   // Only the bare homepage redirects. /nl/ and /de/ are explicit choices.
   if (location.pathname === '/') {
+    const url = new URL(location.href);
+    if (url.searchParams.get('lang') === 'en') {
+      choose('en');
+      url.searchParams.delete('lang');
+      history.replaceState(null, '', url);
+    }
     void resolve().then((language) => {
       if (language !== 'en') location.replace(`/${language}/${location.search}${location.hash}`);
     });

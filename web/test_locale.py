@@ -68,6 +68,16 @@ def check(browser, base):
         assert bool(calls) == (stored in ("en", "nl", "de") and path == "/")
         page.context.close()
 
+    # Opening the English link in a new tab keeps the choice too.
+    page, _ = visit(browser, base, "nl-NL")
+    page.goto(base + "/nl/")
+    with page.context.expect_page() as opened:
+        page.locator(".languages a", has_text="English").click(button="middle")
+    opened.value.wait_for_url(base + "/")
+    opened.value.wait_for_timeout(300)
+    assert opened.value.url == base + "/", opened.value.url
+    page.context.close()
+
     # A click while the account is loading wins over the late answer.
     page, _ = visit(browser, base, "en-US", stored="nl")
     held = []

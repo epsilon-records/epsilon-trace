@@ -7,6 +7,7 @@ From the repository root, build it and add it to your project:
 ```sh
 npm ci
 npm run build --workspace sdk/typescript
+cd /path/to/your/project
 npm install /path/to/raykit/sdk/typescript
 ```
 
