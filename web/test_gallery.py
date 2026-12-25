@@ -36,6 +36,13 @@ def check(page):
     table = page.locator("#benchmarks table").bounding_box()
     assert table["x"] + table["width"] <= page.viewport_size["width"]
     frames = page.locator(".works a")
+    hero = frames.first.locator("img")
+    assert hero.evaluate("async img => (await img.decode(), img.currentSrc)").endswith(
+        ".avif"
+    )
+    assert page.evaluate(
+        "async () => (await document.fonts.load('700 16px Barlow')).length"
+    )
     for section in ("night-signals", "day-studies"):
         expect(page.locator(f"#{section} .works a")).to_have_count(10)
     for frame in frames.all():
