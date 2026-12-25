@@ -28,6 +28,8 @@ For Rust, add the checkout with `cargo add --path /path/to/raykit`. Use `ray_tra
 
 For Python, `python -m pip install .` suffices after installing the CLI. [Python example](examples/preview.py) uses `raykit.scenes()` and `raykit.render("sphere", 160, 90)`. Errors raise `raykit.RenderError`.
 
+For TypeScript, the [client in `sdk/typescript`](sdk/typescript/README.md) calls a running `raykit-api` server over HTTP.
+
 ### REST and MCP
 
 Run `raykit-api` and use a second terminal. The [OpenAPI contract](docs/openapi.json) is served at `/openapi.json`. Paths start with `/v1`. The original `/scenes` and `/render` still work but are deprecated and end on 24 December 2027. See the [versioning policy](docs/api-versioning.md).

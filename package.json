@@ -4,12 +4,15 @@
   "private": true,
   "description": "Formatting, linting and type checks for the RayKit website.",
   "type": "module",
+  "workspaces": [
+    "sdk/typescript"
+  ],
   "scripts": {
-    "format": "prettier --write \"**/*.{html,css,js,json}\"",
-    "format:check": "prettier --check \"**/*.{html,css,js,json}\"",
+    "format": "prettier --write \"**/*.{html,css,js,json,ts}\"",
+    "format:check": "prettier --check \"**/*.{html,css,js,json,ts}\"",
     "lint:js": "eslint .",
     "lint:css": "stylelint \"**/*.css\"",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && npm run typecheck --workspaces"
   },
   "devDependencies": {
     "@eslint/js": "9.39.1",
