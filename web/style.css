@@ -263,6 +263,21 @@ footer {
   font-size: 14px;
 }
 
+/* Links are at least 48px tall and apart, so they are easy to tap. */
+.languages {
+  margin: 12px 0 0 -12px;
+}
+
+.languages a {
+  display: inline-block;
+  padding: 14px 12px;
+}
+
+.languages [aria-current] {
+  color: #f6f3eb;
+  text-decoration: none;
+}
+
 dialog {
   background: #101012;
   border: 0;

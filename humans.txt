@@ -13,7 +13,7 @@
 /* SITE */
 
   Last update: 2026/12/23
-  Language: English
+  Language: English, Dutch, German
   Doctype: HTML5
   Standards: HTML5, CSS3, JavaScript
   Components: RayKit renders, Barlow Condensed
