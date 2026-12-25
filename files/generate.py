@@ -1,6 +1,6 @@
 """Generate two original CC0-1.0 meshes. No input geometry is used."""
 
-from math import cos, sin, tau, hypot
+from math import cos, hypot, sin, tau
 from pathlib import Path
 
 ROOT = Path(__file__).parent
@@ -20,7 +20,9 @@ def sweep(out, path, sides):
         for j in range(sides):
             u = tau * j / sides
             ring.append(len(out[0]) + 1)
-            out[0].append(f"v {x+k*dz*cos(u):.6f} {r*sin(u):.6f} {z-k*dx*cos(u):.6f}")
+            out[0].append(
+                f"v {x + k * dz * cos(u):.6f} {r * sin(u):.6f} {z - k * dx * cos(u):.6f}"
+            )
         if prev:
             for j in range(sides):
                 for a, b, c in [
@@ -68,9 +70,9 @@ def generate():
     ]
     sweep(mesh, [(0, z, r) for z, r in profile], 48)
     for j in range(2, 48):
-        mesh[1].append(f"f 1 {j+1} {j}")
+        mesh[1].append(f"f 1 {j + 1} {j}")
         base = len(mesh[0]) - 47
-        mesh[1].append(f"f {base} {base+j-1} {base+j}")
+        mesh[1].append(f"f {base} {base + j - 1} {base + j}")
     sweep(
         mesh,
         [(-6.3, 10.5, 1.1)]
@@ -108,7 +110,9 @@ def generate():
     (ROOT / "teapot-low.obj").write_text(
         HEADER + "s 1\n" + "\n".join(mesh[0] + mesh[1]) + "\n"
     )
-    (ROOT / "triangles.obj").write_text(HEADER + """v 2 3 1
+    (ROOT / "triangles.obj").write_text(
+        HEADER
+        + """v 2 3 1
 v 5 3 2
 v 4 7 3
 v 1 5 6
@@ -116,7 +120,8 @@ g FirstGroup
 f 1 2 3
 g SecondGroup
 f 1 3 4
-""")
+"""
+    )
 
 
 if __name__ == "__main__":

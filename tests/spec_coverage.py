@@ -1,9 +1,10 @@
 """Cross-check every expanded Behave scenario against Cargo's test inventory."""
 
 import hashlib
-from pathlib import Path
 import re
 import subprocess
+from pathlib import Path
+
 from behave.parser import parse_file
 
 
@@ -24,9 +25,11 @@ if __name__ == "__main__":
     rows = [
         "# Gherkin to Rust coverage",
         "",
-        "Each link points to the scenario or expanded example row. "
-        "Run a case with `cargo test --lib NAME` using its full Rust path. "
-        "The four PPM serialization cases stay in Python because Rust emits JPEG.",
+        (
+            "Each link points to the scenario or expanded example row. "
+            "Run a case with `cargo test --lib NAME` using its full Rust path. "
+            "The four PPM serialization cases stay in Python because Rust emits JPEG."
+        ),
         "",
     ]
     for path in sorted(Path("features").glob("*.feature")):

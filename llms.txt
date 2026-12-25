@@ -4,7 +4,7 @@
 
 ## Public pages
 
-- [Gallery](https://raykit.co/)
+- [Gallery](https://raykit.co/), also in [Dutch](https://raykit.co/nl/) and [German](https://raykit.co/de/)
 - [Documentation](https://raykit.co/docs/): Architecture, CLI, scene format, materials, performance, APIs, examples and contributing.
 - [Night Signals](https://raykit.co/#night-signals): Night gallery.
 - [Day Studies](https://raykit.co/#day-studies): Daylight gallery.

@@ -6,7 +6,6 @@ from tuple import color
 
 def set_pattern_transform(pattern, transform):
     pattern.transform = transform
-    return
 
 
 def world_to_object(shape, point):
@@ -66,7 +65,7 @@ class ring_pattern(pattern):
         super().__init__()
 
     def pattern_at(self, pattern, point):
-        if floor(sqrt(point.x ** 2 + point.z ** 2)) % 2 == 0:
+        if floor(sqrt(point.x**2 + point.z**2)) % 2 == 0:
             return self.a
         else:
             return self.b

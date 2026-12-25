@@ -1,5 +1,6 @@
 from behave import given, then, when
-from parser import parse_obj_file, obj_to_group
+
+from parser import obj_to_group, parse_obj_file
 from tuple import point
 
 
@@ -115,8 +116,8 @@ def then_u_t3_p3_parser_vertices_5(context):
 
 @given('file ← the file "triangles.obj"')
 def given_u_file_the_file_triangles_obj(context):
-    f = open("files/triangles.obj", "r")
-    context.file = f.read()
+    with open("files/triangles.obj") as f:
+        context.file = f.read()
 
 
 @when('g1 ← "FirstGroup" from parser')

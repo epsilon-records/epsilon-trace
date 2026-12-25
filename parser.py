@@ -1,8 +1,8 @@
 from math import isfinite
-from tuple import cross, dot, normalize, magnitude
+
 from group import add_child, group, static_mesh
 from triangle import triangle
-from tuple import point, vector
+from tuple import cross, dot, magnitude, normalize, point, vector
 
 
 def obj_to_group(parser, static=False):
@@ -16,10 +16,10 @@ def obj_to_group(parser, static=False):
 
 def fan_triangulation(vertices):
     # `vertices` is the list of points for ONE face, in order.
-    triangles = []
-    for i in range(1, len(vertices) - 1):
-        triangles.append(triangle(vertices[0], vertices[i], vertices[i + 1]))
-    return triangles
+    return [
+        triangle(vertices[0], vertices[i], vertices[i + 1])
+        for i in range(1, len(vertices) - 1)
+    ]
 
 
 def triangulate(points, warped=False):
@@ -57,7 +57,7 @@ def _check_edges(ids, q, turn, eps):
         b = (a + 1) % len(q)
         for c in ids:
             d = (c + 1) % len(q)
-            if c != a and c != b and touches(a, b, c):
+            if c not in (a, b) and touches(a, b, c):
                 raise ValueError("touching edges")
             if turn(a, b, c) * turn(a, b, d) < 0 and turn(c, d, a) * turn(c, d, b) < 0:
                 raise ValueError("crossing edges")
@@ -78,7 +78,7 @@ def _clip(ids, turn, eps):
                 break
         else:
             raise ValueError("no valid ear")
-    return result + [tuple(ids)]
+    return [*result, tuple(ids)]
 
 
 def reference(token, p):
@@ -86,7 +86,9 @@ def reference(token, p):
     if len(fields) > 3 or not fields[0] or not fields[-1]:
         raise ValueError("bad face token")
     indices = []
-    for field, pool in zip(fields + [""] * 2, (p.vertices, p.textures, p.normals)):
+    for field, pool in zip(
+        ([*fields, "", "", ""])[:3], (p.vertices, p.textures, p.normals), strict=True
+    ):
         if not field:
             indices.append(None)
             continue

@@ -13,14 +13,14 @@ class cylinder(shape):
         self.closed = False
 
     def local_intersect(self, cylinder, ray):
-        a = ray.direction.x ** 2 + ray.direction.z ** 2
+        a = ray.direction.x**2 + ray.direction.z**2
 
         xs = []
         if abs(a) > EPSILON:
             b = 2 * ray.origin.x * ray.direction.x + 2 * ray.origin.z * ray.direction.z
-            c = ray.origin.x ** 2 + ray.origin.z ** 2 - 1
+            c = ray.origin.x**2 + ray.origin.z**2 - 1
 
-            discriminant = b ** 2 - 4 * a * c
+            discriminant = b**2 - 4 * a * c
 
             if discriminant < 0:
                 return []
@@ -32,11 +32,11 @@ class cylinder(shape):
             assert t[0] <= t[1]
 
             y0 = ray.origin.y + t0 * ray.direction.y
-            if cylinder.minimum < y0 and y0 < cylinder.maximum:
+            if cylinder.minimum < y0 < cylinder.maximum:
                 xs.append(intersection(t0, cylinder))
 
             y1 = ray.origin.y + t1 * ray.direction.y
-            if cylinder.minimum < y1 and y1 < cylinder.maximum:
+            if cylinder.minimum < y1 < cylinder.maximum:
                 xs.append(intersection(t1, cylinder))
 
         xs = self.intersect_caps(cylinder, ray, xs)
@@ -44,7 +44,7 @@ class cylinder(shape):
         return xs
 
     def local_normal_at(self, cylinder, point):
-        dist = point.x ** 2 + point.z ** 2
+        dist = point.x**2 + point.z**2
 
         if dist < 1 and point.y >= cylinder.maximum - EPSILON:
             return vector(0, 1, 0)
@@ -57,7 +57,7 @@ class cylinder(shape):
         x = ray.origin.x + t * ray.direction.x
         z = ray.origin.z + t * ray.direction.z
 
-        return x ** 2 + z ** 2 <= 1
+        return x**2 + z**2 <= 1
 
     def intersect_caps(self, cylinder, ray, xs):
         if cylinder.closed is not True or abs(ray.direction.y) < EPSILON:

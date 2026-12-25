@@ -3,10 +3,12 @@
 import asyncio
 import base64
 import json
+
 from mcp import types
 from mcp.server import Server
 from mcp.server.stdio import stdio_server
 from pydantic import ValidationError
+
 from . import Preview, RenderError, scenes
 
 server = Server("raykit")

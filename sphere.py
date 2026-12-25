@@ -1,11 +1,7 @@
-import time
 from math import sqrt
 
-from canvas import canvas, canvas_to_ppm, write_pixel
-from matrix import inverse, transpose
-from ray import ray
-from shape import hit, intersect, intersection, shape
-from tuple import color, dot, normalize, point
+from shape import intersection, shape
+from tuple import dot, normalize, point
 
 
 def glass_sphere():
@@ -27,7 +23,7 @@ class sphere(shape):
         b = 2 * dot(local_ray.direction, sphere_to_ray)
         c = dot(sphere_to_ray, sphere_to_ray) - 1
 
-        discriminant = (b ** 2) - (4 * a * c)
+        discriminant = (b**2) - (4 * a * c)
 
         if discriminant < 0:
             t = []

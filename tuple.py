@@ -24,7 +24,7 @@ def color(r, g, b):
 
 
 def magnitude(v):
-    return sqrt(v.x ** 2 + v.y ** 2 + v.z ** 2 + v.w ** 2)
+    return sqrt(v.x**2 + v.y**2 + v.z**2 + v.w**2)
 
 
 def normalize(v):
@@ -101,7 +101,7 @@ class tuple:
             )
 
     def __mul__(self, other):
-        if isinstance(other, int) or isinstance(other, float):
+        if isinstance(other, (int, float)):
             scalar = other
             return tuple(
                 self.x * scalar, self.y * scalar, self.z * scalar, self.w * scalar

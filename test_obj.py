@@ -1,11 +1,12 @@
 import unittest
 from pathlib import Path
-from parser import parse_obj_file, obj_to_group
+
+from group import add_child, group
+from matrix import scaling
+from parser import obj_to_group, parse_obj_file
 from ray import ray
 from shape import intersect, prepare_computations
-from tuple import point, vector, normalize
-from group import group, add_child
-from matrix import scaling
+from tuple import normalize, point, vector
 
 BASE = "v 0 1 0\nv -1 0 0\nv 1 0 0\n"
 

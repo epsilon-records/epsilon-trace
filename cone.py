@@ -40,11 +40,11 @@ class cone(shape):
             assert t[0] <= t[1]
 
             y0 = ray.origin.y + t0 * ray.direction.y
-            if cone.minimum < y0 and y0 < cone.maximum:
+            if cone.minimum < y0 < cone.maximum:
                 xs.append(intersection(t0, cone))
 
             y1 = ray.origin.y + t1 * ray.direction.y
-            if cone.minimum < y1 and y1 < cone.maximum:
+            if cone.minimum < y1 < cone.maximum:
                 xs.append(intersection(t1, cone))
 
         self.intersect_caps(cone, ray, xs)

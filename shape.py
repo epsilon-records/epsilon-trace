@@ -1,6 +1,5 @@
 import random
 
-
 from material import material
 from matrix import identity_matrix, inverse, transpose
 from ray import position, transform
@@ -10,7 +9,6 @@ from util import EPSILON
 
 def set_transform(shape, transform):
     shape.transform = transform
-    return
 
 
 def intersect(shape, ray):
@@ -29,11 +27,7 @@ def normal_at(shape, world_point, hit=None):
 
 
 def intersections(*argv):
-    i = []
-    for arg in argv:
-        i.append(arg)
-    i = sorted(i, key=lambda x: x.t)
-    return i
+    return sorted(argv, key=lambda x: x.t)
 
 
 def hit(intersections):
@@ -102,7 +96,7 @@ def normal_to_world(shape, normal):
 
 class shape:
     def __init__(self):
-        self.id = str.format("%032x" % random.getrandbits(128))
+        self.id = format(random.getrandbits(128), "032x")
         self.parent = None
         self.transform = identity_matrix()
         self.material = material()

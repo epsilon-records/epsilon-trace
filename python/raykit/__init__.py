@@ -3,6 +3,7 @@
 import subprocess
 from functools import lru_cache
 from threading import BoundedSemaphore
+
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
 _slot = BoundedSemaphore(1)
@@ -35,7 +36,7 @@ def scenes() -> tuple[str, ...]:
 
 class Preview(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
-    scene: str = Field(max_length=64)
+    scene: str = Field(max_length=64, examples=["sphere"])
     width: int = Field(default=160, ge=1, le=512)
     height: int = Field(default=90, ge=1, le=512)
 

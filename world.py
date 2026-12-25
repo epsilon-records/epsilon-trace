@@ -28,8 +28,7 @@ def intersect_world(world, ray):
     for o in world.objects:
         i = intersect(o, ray)
         if len(i) != 0:
-            for j in i:
-                s.append(j)
+            s.extend(i)
     s = sorted(s, key=lambda x: x.t)
 
     return s
@@ -78,24 +77,18 @@ def is_shadowed(world, point):
     intersections = intersect_world(world, r)
 
     h = hit(intersections)
-    if h is not None and h.t < distance:
-        return True
-    else:
-        return False
+    return h is not None and h.t < distance
 
 
 def reflected_color(world, comps, remaining=LIMIT):
-    if remaining <= 0:
+    if remaining <= 0 or comps.object.material.reflective == 0:
         return color(0, 0, 0)
     else:
-        if comps.object.material.reflective == 0:
-            return color(0, 0, 0)
-        else:
-            reflect_ray = ray(comps.over_point, comps.reflectv)
-            remaining -= 1
-            c = color_at(world, reflect_ray, remaining)
+        reflect_ray = ray(comps.over_point, comps.reflectv)
+        remaining -= 1
+        c = color_at(world, reflect_ray, remaining)
 
-            return c * comps.object.material.reflective
+        return c * comps.object.material.reflective
 
 
 def refracted_color(world, comps, remaining):
@@ -104,7 +97,7 @@ def refracted_color(world, comps, remaining):
     else:
         n_ratio = comps.n1 / comps.n2
         cos_i = dot(comps.eyev, comps.normalv)
-        sin2_t = n_ratio ** 2 * (1 - cos_i ** 2)
+        sin2_t = n_ratio**2 * (1 - cos_i**2)
         if sin2_t > 1:
             return color(0, 0, 0)
         else:
@@ -122,7 +115,7 @@ def schlick(comps):
     cos = dot(comps.eyev, comps.normalv)
     if comps.n1 > comps.n2:
         n = comps.n1 / comps.n2
-        sin2_t = (n ** 2) * (1.0 - cos ** 2)
+        sin2_t = (n**2) * (1.0 - cos**2)
         if sin2_t > 1.0:
             return 1.0
         cos_t = sqrt(1.0 - sin2_t)
@@ -152,7 +145,7 @@ def lighting(material, obj, light, point, eyev, normalv, in_shawdow=False):
         if reflect_dot_eye <= 0:
             specular = black
         else:
-            factor = reflect_dot_eye ** material.shininess
+            factor = reflect_dot_eye**material.shininess
             specular = light.intensity * material.specular * factor
     if in_shawdow:
         return ambient
