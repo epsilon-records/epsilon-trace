@@ -38,8 +38,9 @@ class Page(HTMLParser):
 def check():
     home = Page(ROOT / "index.html")
     error = Page(ROOT / "404.html")
+    guide = Page(ROOT / "docs" / "index.html")
     files = {"index.html", "404.html", "robots.txt", "llms.txt", "sitemap.xml", "_headers", "_redirects"}
-    for page in (home, error):
+    for page in (home, error, guide):
         for tag in ("title", "main", "h1"):
             page.one(tag)
         page.one("meta", name="description")
@@ -48,14 +49,21 @@ def check():
             url = attrs.get("src") or attrs.get("href", "")
             if url.startswith("#"):
                 assert any(a.get("id") == url[1:] for _, a in page.tags), url
-            elif url.strip("/") and not url.startswith("https://"):
-                files.add(url.lstrip("/"))
+            elif not url.startswith("https://"):
+                target = url.split("#", 1)[0]
+                if target.endswith("/"):
+                    target += "index.html"
+                target = target.lstrip("/")
+                if target:
+                    files.add(target)
     error.one("meta", name="robots", content="noindex")
     assert not home.all("meta", name="robots")
     status = {"target": "_blank", "rel": "noopener", "aria-label": "System status (opens in new tab)"}
     home.one("a", href="https://epsilon.fail", **status)
     home.one("link", rel="canonical", href=BASE)
     home.one("meta", property="og:url", content=BASE)
+    guide.one("link", rel="canonical", href=BASE + "docs/")
+    assert not guide.all("meta", name="robots")
     assert {node["@type"] for node in home.schema} >= {"WebSite", "SoftwareApplication", "Organization"}
     for key in ("image", "image:alt", "title", "description"):
         value = home.one("meta", property="og:" + key)["content"]
@@ -73,7 +81,7 @@ def check():
             if candidate:
                 files.add(candidate.split()[0])
     xml = ET.parse(ROOT / "sitemap.xml")
-    assert [n.text for n in xml.findall("{*}url/{*}loc")] == [BASE]
+    assert [n.text for n in xml.findall("{*}url/{*}loc")] == [BASE, BASE + "docs/"]
     originals = [BASE + a["href"] for a in home.all("a") if a.get("href", "").endswith(".jpg")]
     assert len(originals) == len(images) == 27
     assert sorted(n.text for n in xml.findall(".//{*}image/{*}loc")) == sorted(originals)
