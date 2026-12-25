@@ -143,6 +143,7 @@ def check():
     check_humans()
     home = Page(ROOT / "index.html")
     error = Page(ROOT / "404.html")
+    guide = Page(ROOT / "docs" / "index.html")
     files = {
         "index.html",
         "404.html",
@@ -153,7 +154,7 @@ def check():
         "_headers",
         "_redirects",
     }
-    for page in (home, error):
+    for page in (home, error, guide):
         for tag in ("title", "main", "h1"):
             page.one(tag)
         page.one("meta", name="description")
@@ -162,15 +163,22 @@ def check():
             url = attrs.get("src") or attrs.get("href", "")
             if url.startswith("#"):
                 assert any(a.get("id") == url[1:] for _, a in page.tags), url
-            elif url.strip("/") not in ("", "nl", "de") and not url.startswith(
-                "https://"
-            ):
-                files.add(url.lstrip("/"))
+            elif not url.startswith("https://"):
+                target = url.split("#", 1)[0]
+                if target.endswith("/"):
+                    target += "index.html"
+                target = target.lstrip("/")
+                if target and target.split("/")[0] not in ("nl", "de"):
+                    files.add(target)
     error.one("meta", name="robots", content="noindex")
     assert not home.all("meta", name="robots")
+    status = {"target": "_blank", "rel": "noopener", "aria-label": "System status (opens in new tab)"}
+    home.one("a", href="https://epsilon.fail", **status)
     home.one("link", rel="canonical", href=BASE)
     home.one("link", rel="author", href="/humans.txt", type="text/plain")
     home.one("meta", property="og:url", content=BASE)
+    guide.one("link", rel="canonical", href=BASE + "docs/")
+    assert not guide.all("meta", name="robots")
     assert {node["@type"] for node in home.schema} >= {
         "WebSite",
         "SoftwareApplication",
@@ -203,11 +211,18 @@ def check():
     xml = ET.parse(ROOT / "sitemap.xml")
     links = check_locales(home)
     entries = xml.findall("{*}url")
-    assert [n.find("{*}loc").text for n in entries] == [BASE, links["nl"], links["de"]]
+    assert [n.find("{*}loc").text for n in entries] == [
+        BASE,
+        links["nl"],
+        links["de"],
+        BASE + "docs/",
+    ]
     for entry in entries:
-        assert {
+        alternates = {
             n.attrib["hreflang"]: n.attrib["href"] for n in entry.findall("{*}link")
-        } == links
+        }
+        if alternates:
+            assert alternates == links
     # Lighthouse flags links without a target, so every anchor needs an href.
     assert all(a.get("href") for a in home.all("a"))
     originals = [

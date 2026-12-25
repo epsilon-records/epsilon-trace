@@ -6,6 +6,10 @@
 
 A native Rust renderer built from a Python implementation of Jamis Buck’s *The Ray Tracer Challenge*. The camera follows the nave past paired bronze spheres toward a refracting crystal. The arches, layered dial and orbiting beads are procedural. The floor reflects the scene through recursive rays.
 
+## Documentation
+
+The complete reference lives at **[raykit.co/docs/](https://raykit.co/docs/)** (repository source: [`docs/index.html`](docs/index.html)): architecture, the CLI, the scene and OBJ contract, the materials and lighting model, benchmarks and hardware notes, the Rust, Python, REST and MCP APIs, examples, contributing and the licence. Deeper notes: [reference and OBJ contract](docs/reference.md) · [scenario coverage](docs/coverage.md) · [Night Signals methods](docs/noir.md) · [Day Studies lighting](docs/day-studies.md) · [bonus chapters](docs/bonus/README.md) · [measurements](docs/measurements.md).
+
 ## Local interfaces
 
 From a checkout with stable Rust and Python 3.11+, install both packages into your local environment. Keep the Cargo bin directory on PATH. The Python package runs the matching trusted `ray-tracer` executable locally.
@@ -245,7 +249,7 @@ The Python modules at repository root and `render/*.py` remain the mathematical 
 
 ## Credits
 
-© 2020 Nate Houk. First-party work is source-available under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE). See [scope and third-party notices](#license-scope-and-third-party-material).
+© 2020 Nate Houk. First-party work is source-available under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE). See [scope and third-party notices](#license-scope-and-third-party-material). The [documentation page](https://raykit.co/docs/) is maintained by Nate Houk, asked by Nate via Pepper Quill.
 
 [Scenario coverage](docs/coverage.md) maps all 288 Behave cases to 284 named Rust checks and four PPM-only Python checks.
 
