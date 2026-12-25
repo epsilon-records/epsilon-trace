@@ -172,7 +172,11 @@ def check():
                     files.add(target)
     error.one("meta", name="robots", content="noindex")
     assert not home.all("meta", name="robots")
-    status = {"target": "_blank", "rel": "noopener", "aria-label": "System status (opens in new tab)"}
+    status = {
+        "target": "_blank",
+        "rel": "noopener",
+        "aria-label": "System status (opens in new tab)",
+    }
     home.one("a", href="https://epsilon.fail", **status)
     home.one("link", rel="canonical", href=BASE)
     home.one("link", rel="author", href="/humans.txt", type="text/plain")
