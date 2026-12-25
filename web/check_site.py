@@ -52,6 +52,8 @@ def check():
                 files.add(url.lstrip("/"))
     error.one("meta", name="robots", content="noindex")
     assert not home.all("meta", name="robots")
+    status = {"target": "_blank", "rel": "noopener", "aria-label": "System status (opens in new tab)"}
+    home.one("a", href="https://epsilon.fail", **status)
     home.one("link", rel="canonical", href=BASE)
     home.one("meta", property="og:url", content=BASE)
     assert {node["@type"] for node in home.schema} >= {"WebSite", "SoftwareApplication", "Organization"}
