@@ -139,7 +139,7 @@ def candidates(images):
     }
 
 
-def check():
+def check():  # noqa: PLR0912, PLR0915 - one merged gallery and docs validation pass
     check_humans()
     home = Page(ROOT / "index.html")
     error = Page(ROOT / "404.html")
