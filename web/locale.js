@@ -3,8 +3,10 @@
   const LANGUAGES = ['en', 'nl', 'de'];
   const ACCOUNT = 'https://epsilonkit.id/api/me/preferences';
   const NAME = 'eps_lang';
+  // Marks a choice made in this tab. It lives in sessionStorage.
   const JUST_CHOSEN = 'eps_lang_chosen';
 
+  // Accept only supported languages, because cookies and responses can hold anything.
   const known = (value) => (LANGUAGES.includes(value) ? value : null);
 
   function attempt(action) {
@@ -15,11 +17,13 @@
     }
   }
 
+  // The choice kept in this browser. The cookie comes before localStorage.
   function stored() {
     const cookie = document.cookie.match(/(?:^|; )eps_lang=([^;]*)/)?.[1];
     return known(cookie) ?? known(attempt(() => localStorage.getItem(NAME)));
   }
 
+  // Keep a choice for a year.
   function store(language) {
     const secure = location.protocol === 'https:' ? '; Secure' : '';
     document.cookie = `${NAME}=${language}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
@@ -40,6 +44,7 @@
     }
   }
 
+  // The first supported language in the browser's order of preference, without its region.
   function browserLanguage() {
     for (const tag of navigator.languages) {
       const language = known(tag.toLowerCase().split('-')[0]);
@@ -48,6 +53,7 @@
     return 'en';
   }
 
+  // Pick the language for a visit to the bare homepage.
   async function resolve() {
     const local = stored();
     if (!local) return browserLanguage();
@@ -60,6 +66,8 @@
     return saved ?? local;
   }
 
+  // Save an explicit choice here and in the account. keepalive lets the request finish while the
+  // browser moves to the next page.
   function choose(/** @type {string} */ language) {
     store(language);
     attempt(() => sessionStorage.setItem(JUST_CHOSEN, '1'));

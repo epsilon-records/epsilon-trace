@@ -1,4 +1,7 @@
-"""Build the release notes page from CHANGELOG.md."""
+"""Build the release notes page from CHANGELOG.md.
+
+Supports headings, list items on one line, paragraphs, `code` and links. Nothing else.
+"""
 
 import html
 import re
@@ -51,10 +54,12 @@ def inline(text):
 
 
 def page():
+    """Return the complete HTML page."""
     notes = []
     items = []
 
     def close():
+        """Finish the open list, if there is one."""
         if items:
             notes.append("<ul>\n" + "\n".join(items) + "\n</ul>")
             items.clear()

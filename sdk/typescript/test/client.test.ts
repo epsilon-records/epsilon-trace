@@ -1,3 +1,5 @@
+// Unit tests with a replaced fetch. They need no server.
+
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -5,8 +7,10 @@ import { inspect } from 'node:util';
 
 import { RayKit, RayKitError, type RayKitOptions } from '../src/index.ts';
 
+// What the replaced fetch does: answer, or fail as a broken connection would.
 type Reply = Response | Error;
 
+// Make a client that receives these replies in order, and record what it sends.
 function setup(replies: Reply[], options: RayKitOptions = {}) {
   const calls: { url: string; init: RequestInit }[] = [];
   const client = new RayKit({
@@ -22,6 +26,7 @@ function setup(replies: Reply[], options: RayKitOptions = {}) {
 }
 
 const json = (body: unknown, init?: ResponseInit) => Response.json(body, init);
+// Check the code and status of a rejection.
 const code = (expected: string, status?: number) => (error: unknown) => {
   assert.ok(error instanceof RayKitError);
   assert.equal(error.code, expected);

@@ -13,11 +13,15 @@ ACCOUNT = "https://epsilonkit.id/api/me/preferences"
 
 
 class Quiet(SimpleHTTPRequestHandler):
+    """Serves files without logging."""
+
     def log_message(self, *args):
         pass
 
 
 class Server(ThreadingHTTPServer):
+    """Serves each request in its own thread."""
+
     def handle_error(self, request, client_address):
         """Ignore connections that a redirect closes early."""
 
@@ -29,6 +33,7 @@ def visit(browser, base, language, stored=None, account=None):
         context.add_cookies([{"name": "eps_lang", "value": stored, "url": base}])
     calls = []
 
+    # Stand in for the account service. No request leaves this machine.
     def answer(route):
         request = route.request
         calls.append((request.method, request.post_data))
@@ -46,6 +51,8 @@ def visit(browser, base, language, stored=None, account=None):
 
 
 def check(browser, base):
+    """Check where each combination of path and preferences ends up."""
+    # Browser language, stored choice, account choice, opened path and expected address.
     for language, stored, account, path, result in (
         ("en-US", None, None, "/", "/"),
         ("fr-FR", None, None, "/", "/"),
@@ -112,6 +119,7 @@ def check(browser, base):
 
 
 def check_releases(browser, base):
+    """Check that every language links to the release notes on a narrow screen."""
     for path, link in (
         ("/", "Release notes"),
         ("/nl/", "Releaseopmerkingen"),

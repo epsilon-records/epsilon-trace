@@ -18,6 +18,8 @@ BASE = "https://raykit.co/"
 
 
 class Page(HTMLParser):
+    """The start tags and JSON-LD of a page, from a path or from HTML text."""
+
     def __init__(self, path):
         super().__init__()
         self.tags = []
@@ -28,6 +30,7 @@ class Page(HTMLParser):
     def handle_starttag(self, tag, attrs):
         self.tags.append((tag, dict(attrs)))
 
+    # Script content arrives directly after its start tag, so the last tag names its type.
     def handle_data(self, data):
         if (
             self.tags
@@ -37,15 +40,18 @@ class Page(HTMLParser):
             self.schema.extend(json.loads(data)["@graph"])
 
     def all(self, tag, **attrs):
+        """Return the attributes of every such tag that has at least these attributes."""
         return [a for t, a in self.tags if t == tag and attrs.items() <= a.items()]
 
     def one(self, tag, **attrs):
+        """Return the attributes of the only such tag. Fail if there are none or several."""
         matches = self.all(tag, **attrs)
         assert len(matches) == 1, (tag, attrs)
         return matches[0]
 
 
 def check_humans():
+    """Check the credits file: required lines per section, date and content type."""
     humans = (ROOT / "humans.txt").read_text(encoding="utf-8")
     team, site = humans.index("/* TEAM */"), humans.index("/* SITE */")
     assert team < site
@@ -80,6 +86,7 @@ def check_humans():
 
 
 def check_lighthouse():
+    """Check that a deploy fails unless all four Lighthouse scores are perfect."""
     # Python 3.11+. The Netlify build image may be older and skips this check.
     import tomllib
 
@@ -132,6 +139,7 @@ def check_locales(home):
 
 
 def check_releases():
+    """Check the release notes page and return the local files it needs."""
     notes = Page(releases.page())
     for tag in ("title", "main", "h1"):
         notes.one(tag)
@@ -143,6 +151,7 @@ def check_releases():
 
 
 def candidates(images):
+    """Return the files named in the `srcset` of these images, without the sizes."""
     return {
         candidate.split()[0]
         for image in images
@@ -152,6 +161,7 @@ def candidates(images):
 
 
 def check():
+    """Check the whole site and return the files to publish, relative to the root."""
     check_humans()
     home = Page(ROOT / "index.html")
     error = Page(ROOT / "404.html")
@@ -195,6 +205,7 @@ def check():
         value = home.one("meta", property="og:" + key)["content"]
         assert value and value == home.one("meta", name="twitter:" + key)["content"]
         if key == "image":
+            # Social networks need an absolute address.
             assert value.startswith(BASE)
             files.add(value[len(BASE) :])
     images = [a for a in home.all("img") if "src" in a]
@@ -214,6 +225,7 @@ def check():
     files |= candidates(sources + images)
     for img in images:
         assert img["alt"].strip() and int(img["width"]) > 0 and int(img["height"]) > 0
+        # Every image except the first must load lazily.
         assert img is hero or img["loading"] == "lazy"
     xml = ET.parse(ROOT / "sitemap.xml")
     links = check_locales(home)
@@ -246,6 +258,7 @@ def check():
         "icons"
     ]:
         files.add(icon["src"].lstrip("/"))
+    # Nothing outside the repository may be published, even through a link.
     for name in files:
         assert (ROOT / name).is_file() and (ROOT / name).resolve().is_relative_to(
             ROOT
@@ -277,6 +290,7 @@ if __name__ == "__main__":
             (output / name).parent.mkdir(exist_ok=True)
             (output / name).write_text(page, encoding="utf-8")
         if os.environ.get("CONTEXT") != "production":
+            # Keep previews out of search engines.
             with (output / "_headers").open("a", encoding="utf-8") as headers:
                 headers.write("/*\n  X-Robots-Tag: noindex\n")
     print(f"Verified {len(assets)} gallery files")
