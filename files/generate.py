@@ -1,6 +1,6 @@
 """Generate two original CC0-1.0 meshes. No input geometry is used."""
 
-from math import cos, sin, tau, hypot
+from math import cos, hypot, sin, tau
 from pathlib import Path
 
 ROOT = Path(__file__).parent

@@ -1,4 +1,4 @@
-from behave import *
+from behave import given, then, when
 
 from group import add_child, group
 from matrix import identity_matrix, scaling, translation

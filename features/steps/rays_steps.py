@@ -1,4 +1,4 @@
-from behave import *
+from behave import given, then, when
 
 from matrix import scaling, translation
 from ray import position, ray, transform
@@ -87,9 +87,9 @@ def step_impl(context):
 
 @then("r2.origin = point(2, 6, 12)")
 def step_impl(context):
-    context.r2.origin == point(2, 6, 12)
+    assert context.r2.origin == point(2, 6, 12)
 
 
 @then("r2.direction = vector(0, 3, 0)")
 def step_impl(context):
-    context.r2.direction == vector(0, 3, 0)
+    assert context.r2.direction == vector(0, 3, 0)

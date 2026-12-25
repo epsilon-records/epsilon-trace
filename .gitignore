@@ -135,3 +135,9 @@ dmypy.json
 /target/
 /previews/
 *.preview.jpg
+
+# Node tooling for web formatting, linting and type checks
+node_modules/
+
+# Ruff cache
+.ruff_cache/

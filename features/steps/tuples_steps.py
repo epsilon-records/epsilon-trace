@@ -1,6 +1,6 @@
 from math import sqrt
 
-from behave import *
+from behave import given, then, when
 
 from tuple import (
     color,
@@ -284,17 +284,17 @@ def step_impl(context):
 
 @then("c.red = -0.5")
 def step_impl(context):
-    context.c.red == -0.5
+    assert context.c.red == -0.5
 
 
 @then("c.green = 0.4")
 def step_impl(context):
-    context.c.green == 0.4
+    assert context.c.green == 0.4
 
 
 @then("c.blue = 1.7")
 def step_impl(context):
-    context.c.blue == 1.7
+    assert context.c.blue == 1.7
 
 
 @given("c1 ← color(0.9, 0.6, 0.75)")

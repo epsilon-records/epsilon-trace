@@ -1,5 +1,5 @@
 from shape import intersection, shape
-from tuple import cross, dot, normalize, magnitude
+from tuple import cross, dot, magnitude, normalize
 from util import EPSILON
 
 

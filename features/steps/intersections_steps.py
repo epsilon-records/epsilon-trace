@@ -1,6 +1,6 @@
 from math import sqrt
 
-from behave import *
+from behave import given, then, when
 
 from matrix import scaling, translation
 from plane import plane
@@ -89,7 +89,7 @@ def step_impl(context):
 
 @then("comps.inside = false")
 def step_impl(context):
-    assert context.comps.inside == False
+    assert not context.comps.inside
 
 
 @given("i ← intersection(1, shape)")
@@ -104,7 +104,7 @@ def step_impl(context):
 
 @then("comps.inside = true")
 def step_impl(context):
-    assert context.comps.inside == True
+    assert context.comps.inside
 
 
 @given("shape ← sphere() with:")
@@ -222,7 +222,7 @@ def step_impl(context):
 
 @then("i is nothing")
 def step_impl(context):
-    context.i is None
+    assert context.i is None
 
 
 @given("i1 ← intersection(5, s)")

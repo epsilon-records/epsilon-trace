@@ -1,4 +1,4 @@
-from behave import *
+from behave import given, then, when
 
 from plane import plane
 from ray import ray

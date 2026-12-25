@@ -4,19 +4,19 @@ import asyncio
 import base64
 import io
 import json
-from pathlib import Path
 import subprocess
 import tempfile
+from pathlib import Path
 
+import raykit
 from fastapi.testclient import TestClient
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from openapi_spec_validator import validate
 from PIL import Image
-import raykit
 from raykit.api import app
 
-params = dict(scene="sphere", width=24, height=12)
+params = {"scene": "sphere", "width": 24, "height": 12}
 bad = [
     {"scene": "../LICENSE"},
     {"scene": "sphere", "output": "file.jpg"},
@@ -28,23 +28,25 @@ bad = [
 
 
 async def check_mcp(names, data):
-    async with stdio_client(StdioServerParameters(command="raykit-mcp")) as streams:
-        async with ClientSession(*streams) as client:
-            await client.initialize()
-            assert {t.name for t in (await client.list_tools()).tools} == {
-                "list_scenes",
-                "render",
-            }
-            assert (
-                json.loads((await client.call_tool("list_scenes", {})).content[0].text)
-                == names
-            )
-            for request in bad:
-                assert (await client.call_tool("render", request)).isError
-            result = await client.call_tool("render", params)
-            assert not result.isError, result
-            assert result.content[0].mimeType == "image/jpeg"
-            assert base64.b64decode(result.content[0].data) == data
+    async with (
+        stdio_client(StdioServerParameters(command="raykit-mcp")) as streams,
+        ClientSession(*streams) as client,
+    ):
+        await client.initialize()
+        assert {t.name for t in (await client.list_tools()).tools} == {
+            "list_scenes",
+            "render",
+        }
+        assert (
+            json.loads((await client.call_tool("list_scenes", {})).content[0].text)
+            == names
+        )
+        for request in bad:
+            assert (await client.call_tool("render", request)).isError
+        result = await client.call_tool("render", params)
+        assert not result.isError, result
+        assert result.content[0].mimeType == "image/jpeg"
+        assert base64.b64decode(result.content[0].data) == data
 
 
 def main():

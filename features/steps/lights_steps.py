@@ -1,4 +1,4 @@
-from behave import *
+from behave import given, then, when
 
 from tuple import color, point, point_light
 

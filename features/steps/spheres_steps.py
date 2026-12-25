@@ -1,6 +1,6 @@
 from math import pi, sqrt
 
-from behave import *
+from behave import given, then, when
 
 from material import material
 from matrix import identity_matrix, rotation_z, scaling, translation

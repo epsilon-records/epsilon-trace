@@ -1,10 +1,7 @@
-import time
 from copy import deepcopy
-from math import cos, isnan, pi, sin
+from math import cos, isnan, sin
 
-from canvas import canvas, canvas_to_ppm, write_pixel
-from ray import ray
-from tuple import color, cross, normalize, point, tuple
+from tuple import cross, normalize, tuple
 from util import equals
 
 
@@ -33,28 +30,25 @@ def determinant(m):
 def submatrix(m, row, column):
 
     # calculate submatrix of 3x3 or 4x4 matrix
-    if m.size == 3:
-        s = matrix(0, 0, 0, 0)
-    else:
-        s = matrix(0, 0, 0, 0, 0, 0, 0, 0, 0)
-    l = []
+    s = matrix(0, 0, 0, 0) if m.size == 3 else matrix(0, 0, 0, 0, 0, 0, 0, 0, 0)
+    values = []
     for i in range(m.size):
         if i == row:
             continue
         for j in range(m.size):
             if j == column:
                 continue
-            l.append(m.matrix[i][j])
+            values.append(m.matrix[i][j])
     for i in range(m.size - 1):
         for j in range(m.size - 1):
-            s.matrix[i][j] = l.pop(0)
+            s.matrix[i][j] = values.pop(0)
     return s
 
 
 def minor(m, row, column):
 
     # calculate minor of 3x3 matrix
-    if m.size == 3 or m.size == 4:
+    if m.size in {3, 4}:
         return determinant(submatrix(m, row, column))
     else:
         return NotImplemented
@@ -65,7 +59,7 @@ def cofactor(m, row, column):
 
 
 def is_invertable(m):
-    return True if determinant(m) != 0 else False
+    return determinant(m) != 0
 
 
 def inverse(m):
@@ -150,7 +144,7 @@ class matrix:
         i=float("nan"),
         j=float("nan"),
         k=float("nan"),
-        l=float("nan"),
+        ell=float("nan"),
         m=float("nan"),
         n=float("nan"),
         o=float("nan"),
@@ -187,7 +181,7 @@ class matrix:
             self.matrix[2][0] = i
             self.matrix[2][1] = j
             self.matrix[2][2] = k
-            self.matrix[2][3] = l
+            self.matrix[2][3] = ell
             self.matrix[3][0] = m
             self.matrix[3][1] = n
             self.matrix[3][2] = o
@@ -195,7 +189,7 @@ class matrix:
         self.inverse = None
 
     def __eq__(self, other):
-        if (
+        return (
             equals(self.matrix[0][0], other.matrix[0][0])
             and equals(self.matrix[0][1], other.matrix[0][1])
             and equals(self.matrix[0][2], other.matrix[0][2])
@@ -212,10 +206,7 @@ class matrix:
             and equals(self.matrix[3][1], other.matrix[3][1])
             and equals(self.matrix[3][2], other.matrix[3][2])
             and equals(self.matrix[3][3], other.matrix[3][3])
-        ):
-            return True
-        else:
-            return False
+        )
 
     def __mul__(self, other):
         if isinstance(other, matrix):

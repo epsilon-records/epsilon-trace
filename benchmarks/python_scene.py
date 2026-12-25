@@ -6,8 +6,8 @@ from pathlib import Path
 from camera import camera, render
 from canvas import canvas_to_ppm
 from matrix import translation
-from triangle import triangle
 from sphere import sphere
+from triangle import triangle
 from tuple import color, point, point_light
 from world import world
 

@@ -1,4 +1,5 @@
-from behave import given, when, then
+from behave import given, then, when
+
 from ray import ray
 from shape import intersection, intersections, normal_at
 from triangle import smooth_triangle

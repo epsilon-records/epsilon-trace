@@ -1,6 +1,6 @@
 from math import pi, sqrt
 
-from behave import *
+from behave import given, then, when
 
 from matrix import (
     identity_matrix,
@@ -39,7 +39,7 @@ def step_impl(context):
 
 @then("inv * p = point(-8, 7, 3)")
 def step_impl(context):
-    context.inv * context.p == point(-8, 7, 3)
+    assert context.inv * context.p == point(-8, 7, 3)
 
 
 @given("v ← vector(-3, 4, 5)")

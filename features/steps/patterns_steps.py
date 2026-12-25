@@ -1,4 +1,4 @@
-from behave import *
+from behave import given, then, when
 
 from matrix import identity_matrix, scaling, translation
 from pattern import (

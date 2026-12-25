@@ -14,14 +14,11 @@ class material:
         self.pattern = None
 
     def __eq__(self, other):
-        if (
+        return (
             self.color == other.color
             and self.ambient == other.ambient
             and self.diffuse == other.diffuse
             and self.specular == other.specular
             and self.shininess == other.shininess
             and self.pattern == other.pattern
-        ):
-            return True
-        else:
-            return False
+        )

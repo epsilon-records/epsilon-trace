@@ -28,8 +28,7 @@ def intersect_world(world, ray):
     for o in world.objects:
         i = intersect(o, ray)
         if len(i) != 0:
-            for j in i:
-                s.append(j)
+            s.extend(i)
     s = sorted(s, key=lambda x: x.t)
 
     return s
@@ -78,24 +77,18 @@ def is_shadowed(world, point):
     intersections = intersect_world(world, r)
 
     h = hit(intersections)
-    if h is not None and h.t < distance:
-        return True
-    else:
-        return False
+    return h is not None and h.t < distance
 
 
 def reflected_color(world, comps, remaining=LIMIT):
-    if remaining <= 0:
+    if remaining <= 0 or comps.object.material.reflective == 0:
         return color(0, 0, 0)
     else:
-        if comps.object.material.reflective == 0:
-            return color(0, 0, 0)
-        else:
-            reflect_ray = ray(comps.over_point, comps.reflectv)
-            remaining -= 1
-            c = color_at(world, reflect_ray, remaining)
+        reflect_ray = ray(comps.over_point, comps.reflectv)
+        remaining -= 1
+        c = color_at(world, reflect_ray, remaining)
 
-            return c * comps.object.material.reflective
+        return c * comps.object.material.reflective
 
 
 def refracted_color(world, comps, remaining):

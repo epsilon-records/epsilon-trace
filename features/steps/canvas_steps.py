@@ -1,4 +1,4 @@
-from behave import *
+from behave import given, then, when
 
 from canvas import canvas, canvas_to_ppm, pixel_at, write_pixel
 from tuple import color
@@ -21,8 +21,8 @@ def step_impl(context):
 
 @then("every pixel of c is color(0, 0, 0)")
 def step_impl(context):
-    for i in range(0, context.c.width):
-        for j in range(0, context.c.height):
+    for i in range(context.c.width):
+        for j in range(context.c.height):
             assert context.c.canvas[i][j] == color(0, 0, 0)
 
 
@@ -101,8 +101,8 @@ def step_impl(context):
 
 @when("every pixel of c is set to color(1, 0.8, 0.6)")
 def step_impl(context):
-    for i in range(0, context.c.width):
-        for j in range(0, context.c.height):
+    for i in range(context.c.width):
+        for j in range(context.c.height):
             context.c.canvas[i][j] = color(1, 0.8, 0.6)
 
 

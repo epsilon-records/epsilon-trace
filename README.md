@@ -50,6 +50,8 @@ Preview dimensions are integers from 1 through 512, defaulting to 160 × 90 in P
 
 To verify a checkout, install `'.[servers,test]'` with pip and run `python tests/interfaces.py` from the repository root, then `cargo test --locked`.
 
+Run `make check` for every formatter, linter and type check that CI runs. The [Makefile](Makefile) lists the tools to install first.
+
 ## Day Studies
 
 Nine scenes use sampled sky light, a diffuse bounce and a thin lens. Blue Divide layers procedural ridges and tree silhouettes. [Compare native-resolution crops](docs/day-studies-crops.jpg).
