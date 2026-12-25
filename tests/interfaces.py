@@ -6,6 +6,8 @@ import io
 import json
 import subprocess
 import tempfile
+from datetime import UTC, datetime, timedelta
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 import raykit
@@ -49,18 +51,49 @@ async def check_mcp(names, data):
         assert base64.b64decode(result.content[0].data) == data
 
 
+def check_versions(client, schema, names):
+    api = schema["info"]["version"]
+    current = client.get("/v1/version")
+    assert current.json() == {"api": api, "major": "v1", "package": "0.1.0"}
+    assert api.split(".")[0] == "1"
+    responses = (
+        current,
+        client.get("/v1/missing"),
+        client.post("/v1/render", content="{}"),
+        client.post("/v1/render", json={"scene": "x" * 4096}),
+    )
+    assert [r.status_code for r in responses] == [200, 404, 415, 413]
+    for response in responses:
+        assert response.headers["x-api-version"] == api
+        assert "deprecation" not in response.headers
+    old = client.get("/scenes"), client.post("/render", json=params)
+    assert old[0].json() == names
+    assert old[1].content == client.post("/v1/render", json=params).content
+    for path, response in zip(("/scenes", "/render"), old, strict=True):
+        assert response.status_code == 200
+        assert response.headers["x-api-version"] == api
+        since = int(response.headers["deprecation"].removeprefix("@"))
+        sunset = parsedate_to_datetime(response.headers["sunset"])
+        assert sunset - datetime.fromtimestamp(since, UTC) >= timedelta(days=365)
+        assert f'</v1{path}>; rel="successor-version"' in response.headers["link"]
+    # Discovery stays unversioned.
+    assert "x-api-version" not in client.get("/openapi.json").headers
+
+
 def main():
     client = TestClient(app, base_url="http://localhost")
     schema = client.get("/openapi.json").json()
     validate(schema)
-    responses = schema["paths"]["/render"]["post"]["responses"]
+    responses = schema["paths"]["/v1/render"]["post"]["responses"]
     for code, response in responses.items():
         assert list(response["content"]) == [
             "image/jpeg" if code == "200" else "application/json"
         ]
     assert schema == json.loads(Path("docs/openapi.json").read_text())
     names = list(raykit.scenes())
-    assert client.get("/scenes").json() == names
+    assert set(schema["paths"]) == {"/v1/scenes", "/v1/render", "/v1/version"}
+    assert client.get("/v1/scenes").json() == names
+    check_versions(client, schema, names)
     data = raykit.render(**params)
     image = Image.open(io.BytesIO(data))
     image.load()
@@ -68,17 +101,17 @@ def main():
     assert data == subprocess.check_output(
         ["ray-tracer", "preview", "sphere", "24", "12"]
     )
-    response = client.post("/render", json=params)
+    response = client.post("/v1/render", json=params)
     assert (
         response.headers["content-type"] == "image/jpeg" and response.content == data
     ), response.text[:100]
     for request in bad:
-        result = client.post("/render", json=request)
+        result = client.post("/v1/render", json=request)
         assert result.status_code == 422 and result.json() == {
             "error": "invalid_request"
         }
-    assert client.post("/render", json={"scene": "x" * 4096}).status_code == 413
-    assert client.post("/render", content="{}").status_code == 415
+    assert client.post("/v1/render", json={"scene": "x" * 4096}).status_code == 413
+    assert client.post("/v1/render", content="{}").status_code == 415
     with tempfile.TemporaryDirectory() as folder:
         subprocess.run(
             ["raykit-tui"],
