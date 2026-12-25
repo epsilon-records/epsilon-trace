@@ -7,9 +7,10 @@ RayKit's HTTP API puts the major version in the path. The current version is `/v
 | `GET /v1/scenes` | List scene IDs |
 | `POST /v1/render` | Render a JPEG |
 | `GET /v1/version` | Report the API version, major version and Python package version |
+| `GET /docs` | API reference where you can send requests |
 | `GET /openapi.json` | Contract for the current major version. Discovery and any future health or well-known paths stay unversioned |
 
-`info.version` in the contract holds the full version, such as `1.0.0`. Every `/v1` response repeats it in `X-API-Version`, errors included. It is separate from the package version.
+`info.version` in the contract holds the full version, such as `1.1.0`. Every `/v1` response repeats it in `X-API-Version`, errors included. It is separate from the package version.
 
 ## What can change
 

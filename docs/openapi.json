@@ -25,6 +25,9 @@
             "type": "integer"
           },
           "scene": {
+            "examples": [
+              "sphere"
+            ],
             "maxLength": 64,
             "title": "Scene",
             "type": "string"
@@ -67,16 +70,24 @@
         "title": "Version",
         "type": "object"
       }
+    },
+    "securitySchemes": {
+      "ApiKey": {
+        "description": "Required only when the server was started with RAYKIT_API_KEY.",
+        "scheme": "bearer",
+        "type": "http"
+      }
     }
   },
   "info": {
     "title": "RayKit",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   "openapi": "3.1.0",
   "paths": {
     "/v1/render": {
       "post": {
+        "description": "Render a bundled scene as a JPEG.",
         "operationId": "render_v1_render_post",
         "requestBody": {
           "content": {
@@ -99,6 +110,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthorized"
           },
           "413": {
             "content": {
@@ -151,11 +172,18 @@
             "description": "Gateway Timeout"
           }
         },
+        "security": [
+          {
+            "ApiKey": []
+          },
+          {}
+        ],
         "summary": "Render"
       }
     },
     "/v1/scenes": {
       "get": {
+        "description": "List the scene IDs that render accepts.",
         "operationId": "catalog_v1_scenes_get",
         "responses": {
           "200": {
@@ -171,6 +199,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthorized"
           },
           "503": {
             "content": {
@@ -193,11 +231,18 @@
             "description": "Gateway Timeout"
           }
         },
+        "security": [
+          {
+            "ApiKey": []
+          },
+          {}
+        ],
         "summary": "Catalog"
       }
     },
     "/v1/version": {
       "get": {
+        "description": "Report the API and package versions. Never needs a key.",
         "operationId": "api_version_v1_version_get",
         "responses": {
           "200": {

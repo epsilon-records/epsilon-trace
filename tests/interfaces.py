@@ -4,6 +4,7 @@ import asyncio
 import base64
 import io
 import json
+import os
 import subprocess
 import tempfile
 from datetime import UTC, datetime, timedelta
@@ -80,6 +81,34 @@ def check_versions(client, schema, names):
     assert "x-api-version" not in client.get("/openapi.json").headers
 
 
+def check_key(client, schema, names):
+    assert schema["components"]["securitySchemes"]["ApiKey"]["scheme"] == "bearer"
+    for path, method in (("scenes", "get"), ("render", "post")):
+        security = schema["paths"][f"/v1/{path}"][method]["security"]
+        assert {} in security and {"ApiKey": []} in security
+    os.environ["RAYKIT_API_KEY"] = "test-key"
+    try:
+        for path in ("/v1/scenes", "/scenes"):
+            for value in (None, "Bearer wrong", "Bearer é", "Basic test-key"):
+                sent = {"Authorization": value.encode()} if value else {}
+                response = client.get(path, headers=sent)
+                assert response.status_code == 401
+                assert response.json() == {"error": "unauthorized"}
+                assert response.headers["www-authenticate"] == "Bearer"
+            allowed = client.get(path, headers={"Authorization": "Bearer test-key"})
+            assert allowed.json() == names
+        assert client.post("/v1/render", json=params).status_code == 401
+        assert client.get("/v1/version").status_code == 200
+        assert client.get("/openapi.json").status_code == 200
+    finally:
+        del os.environ["RAYKIT_API_KEY"]
+    for path in ("/docs", "/docs/docs.js", "/docs/style.css"):
+        page = client.get(path)
+        assert page.status_code == 200
+        assert "script-src 'self'" in page.headers["content-security-policy"]
+    assert client.get("/docs/other.js").status_code == 422
+
+
 def main():
     client = TestClient(app, base_url="http://localhost")
     schema = client.get("/openapi.json").json()
@@ -94,6 +123,7 @@ def main():
     assert set(schema["paths"]) == {"/v1/scenes", "/v1/render", "/v1/version"}
     assert client.get("/v1/scenes").json() == names
     check_versions(client, schema, names)
+    check_key(client, schema, names)
     data = raykit.render(**params)
     image = Image.open(io.BytesIO(data))
     image.load()

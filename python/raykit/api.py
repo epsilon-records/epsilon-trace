@@ -1,19 +1,23 @@
 """Loopback HTTP server."""
 
+import os
+import secrets
 from importlib.metadata import version
-from typing import Literal
+from pathlib import Path
+from typing import Annotated, Literal
 
 import uvicorn
-from fastapi import APIRouter, FastAPI, Request, Response
+from fastapi import APIRouter, Depends, FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from . import Preview, RenderError, scenes
 
 # The contract version. See docs/api-versioning.md before changing it.
-API_VERSION = "1.0.0"
+API_VERSION = "1.1.0"
 POLICY = "https://github.com/epsilon-records/raykit/blob/master/docs/api-versioning.md"
 # Paths that predate /v1. They keep working until the sunset date.
 LEGACY = {"/scenes", "/render"}
@@ -35,8 +39,36 @@ class Version(BaseModel):
     package: str
 
 
+class Unauthorized(Exception):
+    """The request lacks the configured API key."""
+
+
 def failure(code, status):
     return JSONResponse({"error": code}, status_code=status)
+
+
+bearer = HTTPBearer(
+    auto_error=False,
+    scheme_name="ApiKey",
+    description="Required only when the server was started with RAYKIT_API_KEY.",
+)
+
+
+def authorize(
+    sent: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+):
+    key = os.environ.get("RAYKIT_API_KEY", "")
+    if key and not (
+        sent and secrets.compare_digest(sent.credentials.encode(), key.encode())
+    ):
+        raise Unauthorized
+
+
+# The empty entry marks the key as optional in the contract.
+protected = {
+    "dependencies": [Depends(authorize)],
+    "openapi_extra": {"security": [{}]},
+}
 
 
 @app.middleware("http")
@@ -79,16 +111,24 @@ async def invalid(request, exc):
     return failure("invalid_request", 422)
 
 
+@app.exception_handler(Unauthorized)
+async def unauthorized(request, exc):
+    response = failure("unauthorized", 401)
+    response.headers["WWW-Authenticate"] = "Bearer"
+    return response
+
+
 @app.exception_handler(RenderError)
 async def failed(request, exc):
     return failure(str(exc), 504 if str(exc) == "timeout" else 503)
 
 
-errors = {status: {"model": Error} for status in (503, 504)}
+errors = {status: {"model": Error} for status in (401, 503, 504)}
 
 
-@v1.get("/scenes", responses=errors)
+@v1.get("/scenes", responses=errors, **protected)
 def catalog() -> list[str]:
+    """List the scene IDs that render accepts."""
     return list(scenes())
 
 
@@ -108,20 +148,45 @@ class JPEG(Response):
         },
         **{status: {"model": Error} for status in (413, 415, 422)},
     },
+    **protected,
 )
 def render(request: Preview) -> Response:
+    """Render a bundled scene as a JPEG."""
     return JPEG(request.jpeg())
 
 
 @v1.get("/version")
 def api_version() -> Version:
+    """Report the API and package versions. Never needs a key."""
     return Version(api=API_VERSION, major="v1", package=version("epsilon-raykit"))
 
 
 app.include_router(v1, prefix="/v1")
 # Aliases rather than redirects, because many clients do not follow a 308.
-app.add_api_route("/scenes", catalog, include_in_schema=False)
-app.add_api_route("/render", render, methods=["POST"], include_in_schema=False)
+app.add_api_route("/scenes", catalog, include_in_schema=False, **protected)
+app.add_api_route(
+    "/render", render, methods=["POST"], include_in_schema=False, **protected
+)
+
+DOCS = Path(__file__).parent / "docs"
+DOCS_HEADERS = {
+    "Cache-Control": "no-store",
+    "Content-Security-Policy": "default-src 'none'; script-src 'self'; "
+    "style-src 'self'; connect-src 'self'; img-src blob:; base-uri 'none'; "
+    "form-action 'none'; frame-ancestors 'none'",
+    "Referrer-Policy": "no-referrer",
+    "X-Content-Type-Options": "nosniff",
+}
+
+
+@app.get("/docs", include_in_schema=False)
+def docs():
+    return FileResponse(DOCS / "index.html", headers=DOCS_HEADERS)
+
+
+@app.get("/docs/{name}", include_in_schema=False)
+def docs_asset(name: Literal["docs.js", "style.css"]):
+    return FileResponse(DOCS / name, headers=DOCS_HEADERS)
 
 
 def main():
