@@ -31,4 +31,7 @@
     <image:image><image:loc>https://raykit.co/docs/bonus/projections.jpg</image:loc></image:image>
     <image:image><image:loc>https://raykit.co/docs/bonus/sky.jpg</image:loc></image:image>
   </url>
+  <url>
+    <loc>https://raykit.co/docs/</loc>
+  </url>
 </urlset>
