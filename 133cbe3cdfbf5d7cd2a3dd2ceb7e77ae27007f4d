@@ -10,26 +10,29 @@
       {
         "index": 0,
         "agent": "claude-code",
-        "model": "claude-opus-5-6"
+        "model": "claude-opus-5-6",
+        "editsJson": "{\"promptIndex\":0,\"promptText\":\"\",\"agent\":\"claude\",\"edits\":[],\"commits\":[],\"droppedFailedEdits\":0}"
       },
       {
         "index": 1,
         "agent": "claude-code",
-        "model": "claude-opus-5-6"
+        "model": "claude-opus-5-6",
+        "editsJson": "{\"promptIndex\":1,\"promptText\":\"\",\"agent\":\"claude\",\"edits\":[],\"commits\":[],\"droppedFailedEdits\":0}"
       },
       {
         "index": 2,
         "agent": "claude-code",
-        "model": "claude-opus-5-6"
+        "model": "claude-opus-5-6",
+        "editsJson": "{\"promptIndex\":2,\"promptText\":\"\",\"agent\":\"claude\",\"edits\":[{\"file\":\"src/spec/obj_file.rs\",\"op\":\"write\",\"oldContent\":\"//! `features/obj_file.feature`: reading vertices, normals, faces and groups from Wavefront OBJ text.\\nuse super::*;\\n/// Asserts that the model's triangles use exactly these vertex numbers, which start at 1 as in the file.\\nfn faces(m: &obj::Model, indices: &[[usize; 3]]) {\\n    assert_eq!(m.faces.len(), indices.len());\\n    for (f, ids) in m.faces.iter().zip(indices) {\\n        assert_eq!(f.points, ids.map(|i| m.positions[i - 1]))\\n    }\\n}\\n#[test]\\nfn line_3_ignoring_unrecognized_lines() {\\n    let m=obj::load(\\\"There was a young lady named Bright\\\\nwho traveled much faster than light.\\\\nShe set out one day\\\\nin a relative way,\\\\nand came back the previous night.\\\",false).unwrap();\\n    assert_eq!(m.ignored, 5)\\n}\\n#[test]\\nfn line_15_vertex_records() {\\n    let m = obj::load(\\\"v -1 1 0\\\\nv -1.0000 0.5000 0.0000\\\\nv 1 0 0\\\\nv 1 1 0\\\", false).unwrap();\\n    assert_eq!(\\n        m.positions,\\n        [v(-1., 1., 0.), v(-1., 0.5, 0.), V::X, v(1., 1., 0.)]\\n    )\\n}\\n#[test]\\nfn line_29_parsing_triangle_faces() {\\n    let m = obj::load(\\n        \\\"v -1 1 0\\\\nv -1 0 0\\\\nv 1 0 0\\\\nv 1 1 0\\\\n\\\\nf 1 2 3\\\\nf 1 3 4\\\",\\n        false,\\n    )\\n    .unwrap();\\n    faces(&m, &[[1, 2, 3], [1, 3, 4]])\\n}\\n#[test]\\nfn line_51_triangulating_polygons() {\\n    let m = obj::load(\\n        \\\"v -1 1 0\\\\nv -1 0 0\\\\nv 1 0 0\\\\nv 1 1 0\\\\nv 0 2 0\\\\n\\\\nf 1 2 3 4 5\\\",\\n        false,\\n    )\\n    .unwrap();\\n    faces(&m, &[[1, 2, 3], [1, 3, 4], [1, 4, 5]])\\n}\\n#[test]\\nfn line_77_triangles_in_groups() {\\n    let m = obj::load(include_str!(\\\"../../files/triangles.obj\\\"), false).unwrap();\\n    faces(&m, &[[1, 2, 3], [1, 3, 4]]);\\n    assert_eq!(m.faces[0].groups, [\\\"FirstGroup\\\"]);\\n    assert_eq!(m.faces[1].groups, [\\\"SecondGroup\\\"])\\n}\\n#[test]\\nfn line_91_converting_an_obj_file_to_a_group() {\\n    let m = obj::load(include_str!(\\\"../../files/triangles.obj\\\"), false).unwrap();\\n    let g = m.group(mat());\\n    assert_eq!(g.shapes.len(), 2);\\n    for (f, (shape, _, _)) in m.faces.iter().zip(g.shapes) {\\n        let Shape::Face(q) = shape else { panic!() };\\n        assert_eq!([q.a, q.a + q.e, q.a + q.f], f.points)\\n    }\\n}\\n#[test]\\nfn line_98_vertex_normal_records() {\\n    let m = obj::load(\\\"vn 0 0 1\\\\nvn 0.707 0 -0.707\\\\nvn 1 2 3\\\", false).unwrap();\\n    assert_eq!(m.normals, [V::Z, v(0.707, 0., -0.707), xyz()])\\n}\\n#[test]\\nfn line_110_faces_with_normals() {\\n    let m=obj::load(\\\"v 0 1 0\\\\nv -1 0 0\\\\nv 1 0 0\\\\n\\\\nvn -1 0 0\\\\nvn 1 0 0\\\\nvn 0 1 0\\\\n\\\\nf 1//3 2//1 3//2\\\\nvt 0\\\\nf 1/1/3 2/1/1 3/1/2\\\",false).unwrap();\\n    faces(&m, &[[1, 2, 3], [1, 2, 3]]);\\n    for f in m.faces {\\n        assert_eq!(f.normals, Some(TRI))\\n    }\\n}\\n#[test]\\nfn line_137_vertex_records_with_extra_whitespace_alongside_vt_and_vn_records() {\\n    let m = obj::load(\\n        \\\"v  -1.0000 1.0000 0.0000\\\\nvt 0.5 0.5 0.0\\\\nvn 0 0 1\\\\nv\\\\t1\\\\t0\\\\t0\\\",\\n        false,\\n    )\\n    .unwrap();\\n    assert_eq!(m.positions, [v(-1., 1., 0.), V::X]);\\n    assert_eq!(m.textures, [v(0.5, 0.5, 0.)])\\n}\\n#[test]\\nfn line_150_faces_with_texture_and_normal_indices() {\\n    let m=obj::load(\\\"v -1 1 0\\\\nv -1 0 0\\\\nv 1 0 0\\\\nvt 0\\\\nvt 1\\\\nvt 2\\\\nvn 0 0 1\\\\nvn 0 0 1\\\\nvn 0 0 1\\\\nf 1/1/1 2/2/2 3/3/3\\\",false).unwrap();\\n    faces(&m, &[[1, 2, 3]]);\\n    assert_eq!(m.faces[0].normals, Some([V::Z; 3]));\\n    assert!(m.faces[0].uv.iter().all(Option::is_some))\\n}\\n#[test]\\nfn line_172_triangulating_a_polygon_uses_only_that_face_s_vertices() {\\n    let m = obj::load(\\n        \\\"v 9 9 9\\\\nv -1 1 0\\\\nv 9 9 9\\\\nv -1 0 0\\\\nv 1 0 0\\\\nv 1 1 0\\\\nf 2 4 5 6\\\",\\n        false,\\n    )\\n    .unwrap();\\n    faces(&m, &[[2, 4, 5], [2, 5, 6]])\\n}\\n#[test]\\nfn line_195_converting_an_obj_file_to_a_group_sets_each_triangle_s_parent() {\\n    let m = obj::load(include_str!(\\\"../../files/triangles.obj\\\"), false).unwrap();\\n    let mut g = m.group(mat());\\n    g.transform = splat(2.);\\n    let w = compile(g);\\n    assert_eq!(w.objects.len(), 2);\\n    assert!(w.objects.iter().all(|o| o.inv == splat(0.5)))\\n}\\n\",\"newContent\":\"//! `features/obj_file.feature`: reading vertices, normals, faces and groups from Wavefront OBJ text.\\nuse super::*;\\n/// Asserts that the corners of the model's triangles have the positions of these vertices, numbered\\n/// from 1 as in the file. Vertices that share a position cannot be told apart.\\nfn faces(m: &obj::Model, indices: &[[usize; 3]]) {\\n    assert_eq!(m.faces.len(), indices.len());\\n    for (f, ids) in m.faces.iter().zip(indices) {\\n        assert_eq!(f.points, ids.map(|i| m.positions[i - 1]))\\n    }\\n}\\n#[test]\\nfn line_3_ignoring_unrecognized_lines() {\\n    let m=obj::load(\\\"There was a young lady named Bright\\\\nwho traveled much faster than light.\\\\nShe set out one day\\\\nin a relative way,\\\\nand came back the previous night.\\\",false).unwrap();\\n    assert_eq!(m.ignored, 5)\\n}\\n#[test]\\nfn line_15_vertex_records() {\\n    let m = obj::load(\\\"v -1 1 0\\\\nv -1.0000 0.5000 0.0000\\\\nv 1 0 0\\\\nv 1 1 0\\\", false).unwrap();\\n    assert_eq!(\\n        m.positions,\\n        [v(-1., 1., 0.), v(-1., 0.5, 0.), V::X, v(1., 1., 0.)]\\n    )\\n}\\n#[test]\\nfn line_29_parsing_triangle_faces() {\\n    let m = obj::load(\\n        \\\"v -1 1 0\\\\nv -1 0 0\\\\nv 1 0 0\\\\nv 1 1 0\\\\n\\\\nf 1 2 3\\\\nf 1 3 4\\\",\\n        false,\\n    )\\n    .unwrap();\\n    faces(&m, &[[1, 2, 3], [1, 3, 4]])\\n}\\n#[test]\\nfn line_51_triangulating_polygons() {\\n    let m = obj::load(\\n        \\\"v -1 1 0\\\\nv -1 0 0\\\\nv 1 0 0\\\\nv 1 1 0\\\\nv 0 2 0\\\\n\\\\nf 1 2 3 4 5\\\",\\n        false,\\n    )\\n    .unwrap();\\n    faces(&m, &[[1, 2, 3], [1, 3, 4], [1, 4, 5]])\\n}\\n#[test]\\nfn line_77_triangles_in_groups() {\\n    let m = obj::load(include_str!(\\\"../../files/triangles.obj\\\"), false).unwrap();\\n    faces(&m, &[[1, 2, 3], [1, 3, 4]]);\\n    assert_eq!(m.faces[0].groups, [\\\"FirstGroup\\\"]);\\n    assert_eq!(m.faces[1].groups, [\\\"SecondGroup\\\"])\\n}\\n#[test]\\nfn line_91_converting_an_obj_file_to_a_group() {\\n    let m = obj::load(include_str!(\\\"../../files/triangles.obj\\\"), false).unwrap();\\n    let g = m.group(mat());\\n    assert_eq!(g.shapes.len(), 2);\\n    for (f, (shape, _, _)) in m.faces.iter().zip(g.shapes) {\\n        let Shape::Face(q) = shape else { panic!() };\\n        assert_eq!([q.a, q.a + q.e, q.a + q.f], f.points)\\n    }\\n}\\n#[test]\\nfn line_98_vertex_normal_records() {\\n    let m = obj::load(\\\"vn 0 0 1\\\\nvn 0.707 0 -0.707\\\\nvn 1 2 3\\\", false).unwrap();\\n    assert_eq!(m.normals, [V::Z, v(0.707, 0., -0.707), xyz()])\\n}\\n#[test]\\nfn line_110_faces_with_normals() {\\n    let m=obj::load(\\\"v 0 1 0\\\\nv -1 0 0\\\\nv 1 0 0\\\\n\\\\nvn -1 0 0\\\\nvn 1 0 0\\\\nvn 0 1 0\\\\n\\\\nf 1//3 2//1 3//2\\\\nvt 0\\\\nf 1/1/3 2/1/1 3/1/2\\\",false).unwrap();\\n    faces(&m, &[[1, 2, 3], [1, 2, 3]]);\\n    for f in m.faces {\\n        assert_eq!(f.normals, Some(TRI))\\n    }\\n}\\n#[test]\\nfn line_137_vertex_records_with_extra_whitespace_alongside_vt_and_vn_records() {\\n    let m = obj::load(\\n        \\\"v  -1.0000 1.0000 0.0000\\\\nvt 0.5 0.5 0.0\\\\nvn 0 0 1\\\\nv\\\\t1\\\\t0\\\\t0\\\",\\n        false,\\n    )\\n    .unwrap();\\n    assert_eq!(m.positions, [v(-1., 1., 0.), V::X]);\\n    assert_eq!(m.textures, [v(0.5, 0.5, 0.)])\\n}\\n#[test]\\nfn line_150_faces_with_texture_and_normal_indices() {\\n    let m=obj::load(\\\"v -1 1 0\\\\nv -1 0 0\\\\nv 1 0 0\\\\nvt 0\\\\nvt 1\\\\nvt 2\\\\nvn 0 0 1\\\\nvn 0 0 1\\\\nvn 0 0 1\\\\nf 1/1/1 2/2/2 3/3/3\\\",false).unwrap();\\n    faces(&m, &[[1, 2, 3]]);\\n    assert_eq!(m.faces[0].normals, Some([V::Z; 3]));\\n    assert!(m.faces[0].uv.iter().all(Option::is_some))\\n}\\n#[test]\\nfn line_172_triangulating_a_polygon_uses_only_that_face_s_vertices() {\\n    let m = obj::load(\\n        \\\"v 9 9 9\\\\nv -1 1 0\\\\nv 9 9 9\\\\nv -1 0 0\\\\nv 1 0 0\\\\nv 1 1 0\\\\nf 2 4 5 6\\\",\\n        false,\\n    )\\n    .unwrap();\\n    faces(&m, &[[2, 4, 5], [2, 5, 6]])\\n}\\n#[test]\\nfn line_195_converting_an_obj_file_to_a_group_sets_each_triangle_s_parent() {\\n    let m = obj::load(include_str!(\\\"../../files/triangles.obj\\\"), false).unwrap();\\n    let mut g = m.group(mat());\\n    g.transform = splat(2.);\\n    let w = compile(g);\\n    assert_eq!(w.objects.len(), 2);\\n    assert!(w.objects.iter().all(|o| o.inv == splat(0.5)))\\n}\\n\",\"source\":\"uncommitted\",\"evidence\":\"command_named\",\"oldStart\":1,\"newStart\":1},{\"file\":\"src/spec/rays.rs\",\"op\":\"write\",\"oldContent\":\"//! `features/rays.feature`: positions along a ray, and transforming rays.\\n//!\\n//! Transforming a ray does not normalise its direction. Distances therefore mean the same in object space\\n//! as in world space.\\nuse super::*;\\n\\n#[test]\\nfn line_3_creating_and_querying_a_ray() {\\n    let r = ray(xyz(), v(4., 5., 6.));\\n    assert_eq!((r.o, r.d), (xyz(), v(4., 5., 6.)))\\n}\\n#[test]\\nfn line_10_computing_a_point_from_a_distance() {\\n    let r = ray(v(2., 3., 4.), V::X);\\n    for t in [0., 1., -1., 2.5] {\\n        vec_near(r.at(t), v(2. + t, 3., 4.))\\n    }\\n}\\n#[test]\\nfn line_17_translating_a_ray() {\\n    let r = ray(xyz(), V::Y).transformed(t(3., 4., 5.));\\n    vec_near(r.o, v(4., 6., 8.));\\n    vec_near(r.d, V::Y)\\n}\\n#[test]\\nfn line_24_scaling_a_ray() {\\n    let r = ray(xyz(), V::Y).transformed(s(2., 3., 4.));\\n    vec_near(r.o, v(2., 6., 12.));\\n    vec_near(r.d, 3. * V::Y)\\n}\\n\",\"newContent\":\"//! `features/rays.feature`: positions along a ray, and transforming rays.\\n//!\\n//! Transforming a ray does not normalise its direction. The same `t` therefore names the same point in\\n//! object space as in world space. The distance to that point can differ, because a transform can scale it.\\nuse super::*;\\n\\n#[test]\\nfn line_3_creating_and_querying_a_ray() {\\n    let r = ray(xyz(), v(4., 5., 6.));\\n    assert_eq!((r.o, r.d), (xyz(), v(4., 5., 6.)))\\n}\\n#[test]\\nfn line_10_computing_a_point_from_a_distance() {\\n    let r = ray(v(2., 3., 4.), V::X);\\n    for t in [0., 1., -1., 2.5] {\\n        vec_near(r.at(t), v(2. + t, 3., 4.))\\n    }\\n}\\n#[test]\\nfn line_17_translating_a_ray() {\\n    let r = ray(xyz(), V::Y).transformed(t(3., 4., 5.));\\n    vec_near(r.o, v(4., 6., 8.));\\n    vec_near(r.d, V::Y)\\n}\\n#[test]\\nfn line_24_scaling_a_ray() {\\n    let r = ray(xyz(), V::Y).transformed(s(2., 3., 4.));\\n    vec_near(r.o, v(2., 6., 12.));\\n    vec_near(r.d, 3. * V::Y)\\n}\\n\",\"source\":\"uncommitted\",\"evidence\":\"command_named\",\"oldStart\":1,\"newStart\":1},{\"file\":\"src/spec/obj_file.rs\",\"op\":\"write\",\"oldContent\":\"//! `features/obj_file.feature`: reading vertices, normals, faces and groups from Wavefront OBJ text.\\nuse super::*;\\n/// Asserts that the model's triangles use exactly these vertex numbers, which start at 1 as in the file.\\nfn faces(m: &obj::Model, indices: &[[usize; 3]]) {\\n    assert_eq!(m.faces.len(), indices.len());\\n    for (f, ids) in m.faces.iter().zip(indices) {\\n        assert_eq!(f.points, ids.map(|i| m.positions[i - 1]))\\n    }\\n}\\n#[test]\\nfn line_3_ignoring_unrecognized_lines() {\\n    let m=obj::load(\\\"There was a young lady named Bright\\\\nwho traveled much faster than light.\\\\nShe set out one day\\\\nin a relative way,\\\\nand came back the previous night.\\\",false).unwrap();\\n    assert_eq!(m.ignored, 5)\\n}\\n#[test]\\nfn line_15_vertex_records() {\\n    let m = obj::load(\\\"v -1 1 0\\\\nv -1.0000 0.5000 0.0000\\\\nv 1 0 0\\\\nv 1 1 0\\\", false).unwrap();\\n    assert_eq!(\\n        m.positions,\\n        [v(-1., 1., 0.), v(-1., 0.5, 0.), V::X, v(1., 1., 0.)]\\n    )\\n}\\n#[test]\\nfn line_29_parsing_triangle_faces() {\\n    let m = obj::load(\\n        \\\"v -1 1 0\\\\nv -1 0 0\\\\nv 1 0 0\\\\nv 1 1 0\\\\n\\\\nf 1 2 3\\\\nf 1 3 4\\\",\\n        false,\\n    )\\n    .unwrap();\\n    faces(&m, &[[1, 2, 3], [1, 3, 4]])\\n}\\n#[test]\\nfn line_51_triangulating_polygons() {\\n    let m = obj::load(\\n        \\\"v -1 1 0\\\\nv -1 0 0\\\\nv 1 0 0\\\\nv 1 1 0\\\\nv 0 2 0\\\\n\\\\nf 1 2 3 4 5\\\",\\n        false,\\n    )\\n    .unwrap();\\n    faces(&m, &[[1, 2, 3], [1, 3, 4], [1, 4, 5]])\\n}\\n#[test]\\nfn line_77_triangles_in_groups() {\\n    let m = obj::load(include_str!(\\\"../../files/triangles.obj\\\"), false).unwrap();\\n    faces(&m, &[[1, 2, 3], [1, 3, 4]]);\\n    assert_eq!(m.faces[0].groups, [\\\"FirstGroup\\\"]);\\n    assert_eq!(m.faces[1].groups, [\\\"SecondGroup\\\"])\\n}\\n#[test]\\nfn line_91_converting_an_obj_file_to_a_group() {\\n    let m = obj::load(include_str!(\\\"../../files/triangles.obj\\\"), false).unwrap();\\n    let g = m.group(mat());\\n    assert_eq!(g.shapes.len(), 2);\\n    for (f, (shape, _, _)) in m.faces.iter().zip(g.shapes) {\\n        let Shape::Face(q) = shape else { panic!() };\\n        assert_eq!([q.a, q.a + q.e, q.a + q.f], f.points)\\n    }\\n}\\n#[test]\\nfn line_98_vertex_normal_records() {\\n    let m = obj::load(\\\"vn 0 0 1\\\\nvn 0.707 0 -0.707\\\\nvn 1 2 3\\\", false).unwrap();\\n    assert_eq!(m.normals, [V::Z, v(0.707, 0., -0.707), xyz()])\\n}\\n#[test]\\nfn line_110_faces_with_normals() {\\n    let m=obj::load(\\\"v 0 1 0\\\\nv -1 0 0\\\\nv 1 0 0\\\\n\\\\nvn -1 0 0\\\\nvn 1 0 0\\\\nvn 0 1 0\\\\n\\\\nf 1//3 2//1 3//2\\\\nvt 0\\\\nf 1/1/3 2/1/1 3/1/2\\\",false).unwrap();\\n    faces(&m, &[[1, 2, 3], [1, 2, 3]]);\\n    for f in m.faces {\\n        assert_eq!(f.normals, Some(TRI))\\n    }\\n}\\n#[test]\\nfn line_137_vertex_records_with_extra_whitespace_alongside_vt_and_vn_records() {\\n    let m = obj::load(\\n        \\\"v  -1.0000 1.0000 0.0000\\\\nvt 0.5 0.5 0.0\\\\nvn 0 0 1\\\\nv\\\\t1\\\\t0\\\\t0\\\",\\n        false,\\n    )\\n    .unwrap();\\n    assert_eq!(m.positions, [v(-1., 1., 0.), V::X]);\\n    assert_eq!(m.textures, [v(0.5, 0.5, 0.)])\\n}\\n#[test]\\nfn line_150_faces_with_texture_and_normal_indices() {\\n    let m=obj::load(\\\"v -1 1 0\\\\nv -1 0 0\\\\nv 1 0 0\\\\nvt 0\\\\nvt 1\\\\nvt 2\\\\nvn 0 0 1\\\\nvn 0 0 1\\\\nvn 0 0 1\\\\nf 1/1/1 2/2/2 3/3/3\\\",false).unwrap();\\n    faces(&m, &[[1, 2, 3]]);\\n    assert_eq!(m.faces[0].normals, Some([V::Z; 3]));\\n    assert!(m.faces[0].uv.iter().all(Option::is_some))\\n}\\n#[test]\\nfn line_172_triangulating_a_polygon_uses_only_that_face_s_vertices() {\\n    let m = obj::load(\\n        \\\"v 9 9 9\\\\nv -1 1 0\\\\nv 9 9 9\\\\nv -1 0 0\\\\nv 1 0 0\\\\nv 1 1 0\\\\nf 2 4 5 6\\\",\\n        false,\\n    )\\n    .unwrap();\\n    faces(&m, &[[2, 4, 5], [2, 5, 6]])\\n}\\n#[test]\\nfn line_195_converting_an_obj_file_to_a_group_sets_each_triangle_s_parent() {\\n    let m = obj::load(include_str!(\\\"../../files/triangles.obj\\\"), false).unwrap();\\n    let mut g = m.group(mat());\\n    g.transform = splat(2.);\\n    let w = compile(g);\\n    assert_eq!(w.objects.len(), 2);\\n    assert!(w.objects.iter().all(|o| o.inv == splat(0.5)))\\n}\\n\",\"newContent\":\"//! `features/obj_file.feature`: reading vertices, normals, faces and groups from Wavefront OBJ text.\\nuse super::*;\\n/// Asserts that the corners of the model's triangles have the positions of these vertices, numbered\\n/// from 1 as in the file. Vertices that share a position cannot be told apart.\\nfn faces(m: &obj::Model, indices: &[[usize; 3]]) {\\n    assert_eq!(m.faces.len(), indices.len());\\n    for (f, ids) in m.faces.iter().zip(indices) {\\n        assert_eq!(f.points, ids.map(|i| m.positions[i - 1]))\\n    }\\n}\\n#[test]\\nfn line_3_ignoring_unrecognized_lines() {\\n    let m=obj::load(\\\"There was a young lady named Bright\\\\nwho traveled much faster than light.\\\\nShe set out one day\\\\nin a relative way,\\\\nand came back the previous night.\\\",false).unwrap();\\n    assert_eq!(m.ignored, 5)\\n}\\n#[test]\\nfn line_15_vertex_records() {\\n    let m = obj::load(\\\"v -1 1 0\\\\nv -1.0000 0.5000 0.0000\\\\nv 1 0 0\\\\nv 1 1 0\\\", false).unwrap();\\n    assert_eq!(\\n        m.positions,\\n        [v(-1., 1., 0.), v(-1., 0.5, 0.), V::X, v(1., 1., 0.)]\\n    )\\n}\\n#[test]\\nfn line_29_parsing_triangle_faces() {\\n    let m = obj::load(\\n        \\\"v -1 1 0\\\\nv -1 0 0\\\\nv 1 0 0\\\\nv 1 1 0\\\\n\\\\nf 1 2 3\\\\nf 1 3 4\\\",\\n        false,\\n    )\\n    .unwrap();\\n    faces(&m, &[[1, 2, 3], [1, 3, 4]])\\n}\\n#[test]\\nfn line_51_triangulating_polygons() {\\n    let m = obj::load(\\n        \\\"v -1 1 0\\\\nv -1 0 0\\\\nv 1 0 0\\\\nv 1 1 0\\\\nv 0 2 0\\\\n\\\\nf 1 2 3 4 5\\\",\\n        false,\\n    )\\n    .unwrap();\\n    faces(&m, &[[1, 2, 3], [1, 3, 4], [1, 4, 5]])\\n}\\n#[test]\\nfn line_77_triangles_in_groups() {\\n    let m = obj::load(include_str!(\\\"../../files/triangles.obj\\\"), false).unwrap();\\n    faces(&m, &[[1, 2, 3], [1, 3, 4]]);\\n    assert_eq!(m.faces[0].groups, [\\\"FirstGroup\\\"]);\\n    assert_eq!(m.faces[1].groups, [\\\"SecondGroup\\\"])\\n}\\n#[test]\\nfn line_91_converting_an_obj_file_to_a_group() {\\n    let m = obj::load(include_str!(\\\"../../files/triangles.obj\\\"), false).unwrap();\\n    let g = m.group(ma\n/* [origin: editsJson truncated for note portability] */"
       }
     ],
-    "tokensUsed": 23208,
-    "costUsd": 8.6406,
-    "durationMs": 14373190,
+    "tokensUsed": 24172,
+    "costUsd": 9.0982,
+    "durationMs": 14615652,
     "linesAdded": 4,
     "linesRemoved": 3,
     "originUrl": "https://getorigin.io/sessions/70274896-5a40-47c0-a88f-332b90591aff",
-    "timestamp": "2026-12-26T17:07:56.219Z"
+    "timestamp": "2026-12-26T17:13:14.651Z"
   },
   "attribution_record": {
     "schema_version": "1.0",
@@ -41,8 +44,8 @@
         "lines_removed": 3
       }
     },
-    "attribution_level": "commit",
-    "recorded_at": "2026-12-26T17:07:56.219Z",
+    "attribution_level": "line",
+    "recorded_at": "2026-12-26T17:13:14.651Z",
     "producer": {
       "name": "origin-cli",
       "version": "0.20261225.1942"
@@ -53,11 +56,14 @@
         "agent": {
           "id": "claude-code"
         },
+        "model": {
+          "id": "claude-opus-5-6"
+        },
         "session": {
           "id": "70274896-5a40-47c0-a88f-332b90591aff",
           "reference_uri": "https://getorigin.io/sessions/70274896-5a40-47c0-a88f-332b90591aff",
           "started_at": "2026-12-26T13:08:22.301Z",
-          "duration_ms": 14373918,
+          "duration_ms": 14692350,
           "iterations": [
             {
               "index": 2,
@@ -67,18 +73,40 @@
           "prompt_count": 3,
           "usage": {
             "tokens": {
-              "input": 60,
-              "output": 23148,
-              "cache_read": 6365461,
-              "cache_write": 487890
+              "input": 66,
+              "output": 24106,
+              "cache_read": 7187394,
+              "cache_write": 490148
             },
             "cost": {
-              "amount": "8.6406",
+              "amount": "9.0982",
               "currency": "USD",
               "basis": "estimated"
             }
           }
-        }
+        },
+        "files": [
+          {
+            "path": "src/spec/obj_file.rs",
+            "ranges": [
+              {
+                "start_line": 3,
+                "end_line": 4,
+                "iteration_index": 2
+              }
+            ]
+          },
+          {
+            "path": "src/spec/rays.rs",
+            "ranges": [
+              {
+                "start_line": 3,
+                "end_line": 4,
+                "iteration_index": 2
+              }
+            ]
+          }
+        ]
       }
     ]
   }
