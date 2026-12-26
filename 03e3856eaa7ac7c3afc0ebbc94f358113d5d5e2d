@@ -1,0 +1,85 @@
+{
+  "origin": {
+    "version": 1,
+    "sessionId": "70274896-5a40-47c0-a88f-332b90591aff",
+    "model": "claude-opus-5-6",
+    "agent": "claude-code",
+    "promptCount": 3,
+    "promptTextWithheld": true,
+    "prompts": [
+      {
+        "index": 0,
+        "agent": "claude-code",
+        "model": "claude-opus-5-6"
+      },
+      {
+        "index": 1,
+        "agent": "claude-code",
+        "model": "claude-opus-5-6"
+      },
+      {
+        "index": 2,
+        "agent": "claude-code",
+        "model": "claude-opus-5-6"
+      }
+    ],
+    "tokensUsed": 22739,
+    "costUsd": 8.4629,
+    "durationMs": 14256911,
+    "linesAdded": 140,
+    "linesRemoved": 56,
+    "originUrl": "https://getorigin.io/sessions/70274896-5a40-47c0-a88f-332b90591aff",
+    "timestamp": "2026-12-26T17:06:00.055Z"
+  },
+  "attribution_record": {
+    "schema_version": "1.0",
+    "revision": {
+      "vcs": "git",
+      "id": "03e3856eaa7ac7c3afc0ebbc94f358113d5d5e2d",
+      "diff_stats": {
+        "lines_added": 140,
+        "lines_removed": 56
+      }
+    },
+    "attribution_level": "commit",
+    "recorded_at": "2026-12-26T17:06:00.055Z",
+    "producer": {
+      "name": "origin-cli",
+      "version": "0.20261225.1942"
+    },
+    "contributions": [
+      {
+        "evidence": "session_capture",
+        "agent": {
+          "id": "claude-code"
+        },
+        "session": {
+          "id": "70274896-5a40-47c0-a88f-332b90591aff",
+          "reference_uri": "https://getorigin.io/sessions/70274896-5a40-47c0-a88f-332b90591aff",
+          "started_at": "2026-12-26T13:08:22.301Z",
+          "duration_ms": 14257754,
+          "iterations": [
+            {
+              "index": 2,
+              "reference_uri": "https://getorigin.io/sessions/70274896-5a40-47c0-a88f-332b90591aff?prompt=2"
+            }
+          ],
+          "prompt_count": 3,
+          "usage": {
+            "tokens": {
+              "input": 58,
+              "output": 22681,
+              "cache_read": 6095395,
+              "cache_write": 484784
+            },
+            "cost": {
+              "amount": "8.4629",
+              "currency": "USD",
+              "basis": "estimated"
+            }
+          }
+        }
+      }
+    ]
+  }
+}
