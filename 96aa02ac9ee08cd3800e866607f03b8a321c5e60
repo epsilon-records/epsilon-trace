@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "sessions": [
+    {
+      "sessionId": "70274896-5a40-47c0-a88f-332b90591aff",
+      "agentSlug": "claude-code",
+      "model": "claude-opus-5-6",
+      "startedAt": "2026-12-26T13:08:22.301Z",
+      "endedAt": "2026-12-26T15:52:37.655Z",
+      "branch": "natehouk/raykit-release-2026-12-24",
+      "summary": "The `/docs/` problem is real and already live, so it doesn't come from #32. The page asks for `web/style.css`, which the browser looks up as `/docs/web/style.css`, and the same path for `docs.css` returns 404. I'm leaving it out of #32 as told. PR 32 still isn't pushed. Its head branch is confirmed as `natehouk/raykit-release-2026-12-24`, and I'll push explicitly to that branch without forcing. The merge passes formatting and the Rust and Python lint. The Rust, SDK, browser and interface ch...",
+      "filesChanged": [],
+      "promptCount": 2,
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "openTodos": [],
+      "promptTextWithheld": true
+    }
+  ],
+  "commits": [],
+  "tombstones": [],
+  "closedTodos": [],
+  "manualTodos": [],
+  "archivedTodos": [],
+  "archivedDecisions": []
+}
