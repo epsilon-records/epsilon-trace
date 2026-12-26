@@ -11,7 +11,8 @@ from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
 
 BASE = "https://raykit.co/"
-CSS_URL = re.compile(r"""url\(\s*['"]?([^'")\s]+)""")
+# `url(...)` and the quoted form of `@import`.
+CSS_URL = re.compile(r"""(?:url\(\s*['"]?|@import\s+['"])([^'")\s]+)""")
 
 
 class Addresses(HTMLParser):
@@ -64,6 +65,10 @@ def check(output):
     broken = []
     for source, url in found:
         name = source.relative_to(output).as_posix()
+        if url.startswith("#") and source in pages:
+            if url != "#" and unquote(url[1:]) not in pages[source].ids:
+                broken.append(f"{name}: {url}")
+            continue
         address = BASE + name.removesuffix("index.html")
         if source.name == "404.html":
             # The error page answers at any depth, so its addresses must not depend on it.
