@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RayKit Documentation — RayKit</title>
+    <meta name="theme-color" content="#101012" />
+    <meta name="description" content="Complete RayKit documentation: architecture, getting started, scene format, materials and lighting, performance, the Rust, Python, REST and MCP APIs, examples, contributing and licence." />
+    <link rel="canonical" href="https://raykit.co/docs/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="RayKit" />
+    <meta property="og:title" content="RayKit Documentation" />
+    <meta property="og:description" content="Complete RayKit documentation: architecture, getting started, scene format, materials and lighting, performance, APIs, examples, contributing and licence." />
+    <meta property="og:url" content="https://raykit.co/docs/" />
+    <link rel="icon" href="favicon.ico" type="image/x-icon" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180" />
+    <link rel="stylesheet" href="web/style.css" />
+    <link rel="stylesheet" href="web/docs.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to main content</a>
+    <header>
+      <a class="brand" href="/"
+        ><svg width="36" height="32" viewBox="0 0 36 32" fill="#ff613b" aria-hidden="true"><path d="M8 2h28l-5 7H3zm-4 11h23l-5 7H0zm0 11h26l-5 7H0z" /></svg><strong>RayKit <small>by Epsilon</small></strong></a
+      >
+      <nav><a href="/">Gallery</a><a href="/#start">Quickstart</a></nav>
+      <a href="https://github.com/epsilon-records/raykit">GitHub ↗</a>
+    </header>
+    <main id="main" tabindex="-1">
+      <div class="docs">
+        <aside>
+          <nav aria-label="Documentation sections">
+            <a href="#overview">Overview</a>
+            <a href="#architecture">Architecture</a>
+            <a href="#getting-started">Getting started</a>
+            <a href="#scene-format">Scene format and inputs</a>
+            <a href="#materials">Materials and lighting</a>
+            <a href="#performance">Performance and hardware</a>
+            <a href="#api">API and SDK reference</a>
+            <a href="#examples">Examples and gallery</a>
+            <a href="#testing">Validation and testing</a>
+            <a href="#contributing">Contributing</a>
+            <a href="#license">Licence and credits</a>
+          </nav>
+        </aside>
+        <article>
+          <h1>Documentation<span>.</span></h1>
+          <p>RayKit is a double-precision recursive ray tracer written in Rust by Nate Houk. It grew out of his 2021 Python implementation of the exercises in Jamis Buck’s <cite>The Ray Tracer Challenge</cite>. The native renderer reproduces the Python reference images channel-for-channel, accelerates them with a bounding volume hierarchy, and ships a CLI, a Rust library, a Python SDK, a REST server, an MCP server and a terminal gallery. This page documents the code as it exists on <code>master</code>.</p>
+
+          <section class="docsection" id="overview">
+            <h2>Overview</h2>
+            <p>RayKit traces one primary ray per sample straight through a recursive integrator. There is no path sampler, no bidirectional solver and no photon map: the model is exactly the book’s — diffuse, specular, mirror and refracted rays with hard or sampled shadows — plus the original atmosphere, lens diffusion and area-light additions developed for the two gallery series. Every scene in the gallery is built procedurally in Rust; nothing at render time depends on Python or an external image converter.</p>
+            <table>
+              <caption>
+                Quick facts
+              </caption>
+              <tbody>
+                <tr>
+                  <th scope="row">Language</th>
+                  <td>Rust, edition 2024 (<code>rustup</code> stable; CI matrix on Linux, macOS and Windows)</td>
+                </tr>
+                <tr>
+                  <th scope="row">Math</th>
+                  <td>f64 vectors and matrices via <a href="https://docs.rs/glam">glam</a>, re-exported as <code>V</code>, <code>M</code> and <code>v()</code></td>
+                </tr>
+                <tr>
+                  <th scope="row">Parallelism</th>
+                  <td><a href="https://docs.rs/rayon">rayon</a> scanline scheduling on the CPU. There is no GPU code path yet (see <a href="#performance">performance and hardware</a>)</td>
+                </tr>
+                <tr>
+                  <th scope="row">Output</th>
+                  <td>Linear RGB, 4:4:4 JPEG via <a href="https://docs.rs/jpeg-encoder">jpeg-encoder</a>, validated by a full decode before the file is accepted</td>
+                </tr>
+                <tr>
+                  <th scope="row">Inputs</th>
+                  <td>Built-in scene catalogue (26 CLI scenes, 10 Day Studies) and a documented Wavefront OBJ subset with a diffuse-only MTL reader</td>
+                </tr>
+                <tr>
+                  <th scope="row">Crate</th>
+                  <td><code>ray-tracer</code> (library import name <code>ray_tracer</code>); Python package <code>epsilon-raykit</code> (import name <code>raykit</code>)</td>
+                </tr>
+                <tr>
+                  <th scope="row">Licence</th>
+                  <td>MIT + NO CLAUDE License 1.0 for first-party work, CC0 meshes, SIL OFL font. See <a href="#license">licence and credits</a></td>
+                </tr>
+              </tbody>
+            </table>
+            <p>
+              The repository keeps three parallel layers of documentation and code. The Python modules at the root and in <code>render/</code> are the historical reference implementation and the Behave acceptance suite. <code>src/</code> is the native engine: core types in <code>src/lib.rs</code>, book-derived primitives in <code>src/spec/</code> (test-only), acceleration in <code>src/bvh.rs</code> and <code>src/bounds.rs</code>, and scenes in <code>src/gallery.rs</code>, <code>src/noir/</code>, <code>src/folio/</code> and <code>render/render_epsilon.rs</code>. The <a href="https://raykit.co/">gallery site</a>, this documentation page and the <a href="https://github.com/epsilon-records/raykit">README</a> are kept consistent by <code>web/check_site.py</code> and <code>tests/assets.rs</code>. Longer deep dives live beside the source: <a href="https://github.com/epsilon-records/raykit/blob/master/docs/reference.md">the Python reference and OBJ contract</a>,
+              <a href="https://github.com/epsilon-records/raykit/blob/master/docs/coverage.md">the Gherkin-to-Rust coverage map</a>, <a href="https://github.com/epsilon-records/raykit/blob/master/docs/noir.md">Night Signals methods and measurements</a>, <a href="https://github.com/epsilon-records/raykit/blob/master/docs/day-studies.md">Day Studies lighting notes</a> and <a href="https://github.com/epsilon-records/raykit/blob/master/docs/measurements.md">the early teapot run report</a>.
+            </p>
+            <figure>
+              <img src="docs/images/epsilon.jpg" width="3840" height="2160" loading="lazy" alt="Epsilon, The Cathedral of Light, with a crystal suspended between gilded arches" />
+              <figcaption>Epsilon — The Cathedral of Light, 3840 × 2160, traced by <code>render/render_epsilon.rs</code> and linked into the library as <code>ray_tracer::epsilon</code>.</figcaption>
+            </figure>
+          </section>
+
+          <section class="docsection" id="architecture">
+            <h2>Architecture</h2>
+            <p>Every render, from a 24 × 12 smoke test to the 4K gallery originals, flows through the same four stages: <strong>scene → acceleration structure → integrator → output</strong>.</p>
+            <h3>1. Scene</h3>
+            <p>A scene builder returns a <code>(World, Camera)</code> pair. <code>World</code> owns a flat <code>Vec&lt;Object&gt;</code>, point lights as <code>(position, intensity)</code> pairs, optional <code>area::AreaLight</code> emitters, an optional skybox texture and an optional <code>noir::Air</code> atmosphere. Each <code>Object</code> is a <code>Shape</code> (sphere, plane, cube, axial cone/cylinder segment, or a single triangle face) with a world transform and a <code>Material</code>; the transform’s inverse and inverse-transpose are cached at construction, so rays are converted to object space instead of geometry being transformed per hit. Nested assemblies use <code>Group</code>, which either flattens into world-space instances (<code>Group::insert</code>) or compiles into the spatial tree below (<code>Group::hierarchy</code>).</p>
+            <h3>2. Acceleration structure</h3>
+            <p><code>World::accelerate()</code> builds one immutable median-split BVH over the world-space AABBs of all finite objects. Leaf nodes hold up to four object ids; splits happen along the longest axis at the median of box centres. Infinite objects (planes and unbounded axial solids) are collected separately and always tested. Trees are rebuilt whenever <code>World::add</code> invalidates them. Independently, <code>World::insert</code> accepts chapter-style <code>bounds::Node</code> hierarchies that keep group structure and boolean CSG (union, intersection, difference) as world-space branches with cached bounds; CSG leaves toggle inside/outside state as hits stream in sorted order. Both structures coexist: traversal visits the BVH and the infinite list, then each inserted branch root. Shadows stop at the first occluder within the light distance. <code>--brute</code> skips BVH construction and demonstrates the raw linear scan.</p>
+            <h3>3. Integrator</h3>
+            <p><code>Camera::render</code> walks scanlines through rayon’s <code>par_chunks_mut</code>. For each pixel it fires <code>--samples</code> rays: a regular sub-grid when the count is a perfect square, otherwise a deterministic stratified sequence — there is no RNG and no seed, so two runs are bit-identical. <code>World::trace</code> finds the closest hit, shades it with the Phong-style model (pattern colour, ambient, per-light diffuse and specular with a shadow ray), evaluates area emitters, then recurses into refraction and reflection rays under the depth limit. Transparent surfaces consult the full sorted intersection list to track the dielectric stack and pick the correct index-of-refraction ratio, which is also where Schlick’s approximation weights reflective glass. Misses fall through to the skybox texture or the procedural <code>Air</code> sky, and hits fade toward the horizon colour by exponential haze distance.</p>
+            <h3>4. Output</h3>
+            <p>The framebuffer stays linear RGB in <code>f64</code> until export. Scenes with atmosphere get separable box-blur passes (<code>noir::diffuse</code>) that spread bright samples like lens diffusion. <code>jpeg()</code> optionally applies Reinhard tone compression and a 1/2.2 gamma, clamps and rounds to 8-bit, and encodes 4:4:4 in memory. <code>validate_jpeg()</code> decodes the bytes and checks dimensions before the CLI writes the file, so corrupt output never reaches disk.</p>
+            <p><code>src/main.rs</code> times each stage and prints <code>setup</code>, <code>build</code>, <code>render</code>, <code>jpeg</code>, <code>total</code> and the byte count after every run, which is also how the benchmark suites are measured.</p>
+          </section>
+
+          <section class="docsection" id="getting-started">
+            <h2>Getting started</h2>
+            <p>You need stable Rust from <a href="https://rustup.rs/">rustup</a> and git. Python 3.11+ is only needed for the SDK, servers and the reference suite. Cargo builds from the committed lockfile; the first render takes seconds at small sizes.</p>
+            <pre><code>git clone https://github.com/epsilon-records/raykit.git
+cd raykit
+cargo build --locked --release
+mkdir -p images
+cargo run --release -- render last-exit --width 960 --height 540 --samples 4 --depth 4 --gamma --tone --quality 98 --output images/last-exit.preview.jpg</code></pre>
+            <p>Open the result, then list every built-in scene with <code>ray-tracer scenes</code> (or <code>cargo run --release -- scenes</code>). The quickest full-quality study is the chapter teapot, which also accepts any mesh:</p>
+            <pre><code>cargo run --release -- render teapot --width 1600 --height 800 --samples 4 --output images/teapot.jpg
+cargo run --release -- render teapot --obj my-model.obj --output images/mine.jpg</code></pre>
+            <p>The interactive offline gallery is the repository’s <code>index.html</code>: open it directly, or serve the checkout with <code>python3 -m http.server 8000 --bind 127.0.0.1</code> and visit <code>http://127.0.0.1:8000/</code>.</p>
+            <h3>CLI reference</h3>
+            <pre><code>ray-tracer scenes
+ray-tracer preview SCENE WIDTH HEIGHT &gt; image.jpg
+ray-tracer render SCENE [flags]
+ray-tracer bench   SCENE [flags]
+ray-tracer --help</code></pre>
+            <table>
+              <caption>
+                Commands
+              </caption>
+              <tbody>
+                <tr>
+                  <th scope="row">scenes</th>
+                  <td>Print every renderable scene id, one per line</td>
+                </tr>
+                <tr>
+                  <th scope="row">preview SCENE W H</th>
+                  <td>Write one bounded preview (each side 1–512, one sample, depth 4, two threads) to stdout for piping; used by the SDKs and servers</td>
+                </tr>
+                <tr>
+                  <th scope="row">render SCENE [flags]</th>
+                  <td>Trace and save a JPEG (validated by full decode)</td>
+                </tr>
+                <tr>
+                  <th scope="row">bench SCENE [flags]</th>
+                  <td>Run the identical pipeline including encoding, without writing the file</td>
+                </tr>
+              </tbody>
+            </table>
+            <table>
+              <caption>
+                Flags for render and bench
+              </caption>
+              <tbody>
+                <tr>
+                  <th scope="row"><code>--width W --height H</code></th>
+                  <td>Default 800 × 400. Each dimension is a positive 16-bit integer. Budget 24 bytes per pixel for the frame plus encoding buffers</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>--samples N</code></th>
+                  <td>Default 1 (centre ray). Prefer square counts such as 4 or 9 for a regular sub-grid. Deterministic; no seed</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>--depth N</code></th>
+                  <td>Secondary ray limit, default 4, accepted range 0–32</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>--threads N</code></th>
+                  <td>Default 0 lets rayon pick; forces the global pool size</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>--quality Q</code></th>
+                  <td>JPEG quality 1–100, default 98</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>--output PATH</code></th>
+                  <td>Must end in <code>.jpg</code>; defaults to <code>images/SCENE.jpg</code>. The directory must exist; existing files are replaced</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>--obj FILE</code></th>
+                  <td>Replaces the mesh in the teapot scene with the same Z-up rotation and 0.1 scale</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>--gamma --tone</code></th>
+                  <td>Independent opt-ins: power 1/2.2 encoding, Reinhard compression before it when both are set</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>--brute</code></th>
+                  <td>Disable BVH construction and trace the linear scan</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>--progress</code></th>
+                  <td>Print completed scanlines as percentage and ETA on stderr</td>
+                </tr>
+              </tbody>
+            </table>
+            <p>Invalid dimensions, sample counts, depth, quality or extensions exit with an error before any tracing starts. The Day Studies series is driven by the separate <code>folio</code> binary: <code>cargo build --release --bin folio</code> then <code>./target/release/folio SCENE WIDTH STRATA OUTPUT.jpg</code> with <code>SCENE</code> 0–9 (Blue Divide, Meridian, Rosso, Pressure, Outer Mark, Fern House, Westward, Bitter Orange, Coil, Trade Winds) and two or three sample strata per axis.</p>
+          </section>
+
+          <section class="docsection" id="scene-format">
+            <h2>Scene format and supported inputs</h2>
+            <p><strong>There is no runtime scene description file.</strong> Every shipped scene is compiled Rust that returns a <code>(World, Camera)</code>; embedding your own scene means writing that builder against the library API (<a href="#api">reference below</a>). The <code>preview</code> binary is fixed: <code>preview::build</code> dispatches the <code>teapot</code> builder (with optional OBJ text), <code>epsilon</code>, the ten Night Signals builders and the twelve chapter gallery builders, in that order. This is an honest gap in a feature-complete renderer: a declarative scene loader is not implemented.</p>
+            <table>
+              <caption>
+                Scene catalogue as reported by
+                <code>ray-tracer scenes</code>
+              </caption>
+              <tbody>
+                <tr>
+                  <th scope="row">Chapter gallery</th>
+                  <td><code>stripes</code>, <code>cones</code>, <code>cubes</code>, <code>groups</code>, <code>patterns</code>, <code>planes</code>, <code>reflections</code>, <code>refractions</code>, <code>scene</code>, <code>shawdows</code> (the historical spelling is intentional), <code>sphere</code>, <code>circle</code> — plus <code>clock</code> and <code>projectile</code>, which plot points directly into the framebuffer without tracing</td>
+                </tr>
+                <tr>
+                  <th scope="row">Mesh</th>
+                  <td><code>teapot</code> — the CC0 model in <code>files/teapot-low.obj</code> (4,428 triangles) or your own <code>--obj</code> file</td>
+                </tr>
+                <tr>
+                  <th scope="row">Cathedral</th>
+                  <td><code>epsilon</code> — the procedural nave in <code>render/render_epsilon.rs</code></td>
+                </tr>
+                <tr>
+                  <th scope="row">Night Signals</th>
+                  <td><code>last-exit</code>, <code>ghost-frequency</code>, <code>floodline</code>, <code>seed-vault</code>, <code>aphelion</code>, <code>spin-cycle</code>, <code>night-shift</code>, <code>iris-assembly</code>, <code>mirage-club</code>, <code>polar-relay</code></td>
+                </tr>
+                <tr>
+                  <th scope="row">Day Studies</th>
+                  <td>Indices 0–9 of the <code>folio</code> binary; not part of the <code>render</code> command</td>
+                </tr>
+              </tbody>
+            </table>
+            <h3>Geometry and cameras</h3>
+            <p>Shapes are the unit primitives listed in the architecture section; everything else in the gallery is composed from them by scaling, translating and rotating with <code>M::from_*</code> matrices, or by triangle faces from an OBJ model. Cameras are pinhole: <code>eye</code>, <code>target</code>, <code>fov</code> in radians, Y-up, with the pixel size derived from the larger frame dimension. <code>view_transform(eye, target, up)</code> implements the book convention for arbitrary up vectors. Ray origins are offset along the geometric normal by <code>1e-4</code> to escape surfaces; refracted rays offset inward.</p>
+            <h3>OBJ support</h3>
+            <p><code>src/obj.rs</code> implements a documented Wavefront subset. Both the CLI and the library go through <code>obj::load</code> / <code>obj::parse</code>:</p>
+            <ul>
+              <li>Three-component <code>v</code> and <code>vn</code>; one to three component <code>vt</code>; faces as <code>v</code>, <code>v/vt</code>, <code>v//vn</code> or <code>v/vt/vn</code> with negative relative or one-based absolute indices.</li>
+              <li><code>g</code> membership lists, <code>o</code> object names and <code>s on|off|number</code> smoothing groups are retained per face; unknown directives are counted as ignored; comments and backslash continuations work at the logical-line level.</li>
+              <li>Polygons are triangulated by projected ear clipping after normalising the polygon scale; faces must be simple and planar. <code>warped</code> mode (used by the CLI and the reference suite) splits non-planar quads on a fixed diagonal; <code>obj::parse(text, false)</code> rejects them strictly instead.</li>
+              <li>Explicit normals override area-weighted smoothing, keyed by object, smoothing number and position index. Smooth shading interpolates <code>(1-u-v)·N1 + u·N2 + v·N3</code> and transforms by the inverse transpose.</li>
+              <li>Zero-area faces, invalid references and intersecting or degenerate polygons raise errors carrying the logical line number.</li>
+              <li>Not supported: MTL through the CLI, curves, holes, and any shading from texture coordinates as plain geometry metadata.</li>
+            </ul>
+            <p><code>obj::textured(input, mtl, images)</code> is the library-only path used by the texture-mapping bonus study: it reads a diffuse-only subset of MTL (<code>newmtl</code>, <code>Kd r g b</code>, <code>map_Kd path</code>), requires a <code>usemtl</code> per face, and attaches barycentric UV-interpolated image textures from caller-supplied <code>texture::Image</code> values — the parser never touches the filesystem. Both bundled meshes (<code>files/teapot-low.obj</code>, <code>files/triangles.obj</code>) are original CC0 geometry regenerated by <code>python3 files/generate.py</code>.</p>
+          </section>
+
+          <section class="docsection" id="materials">
+            <h2>Materials and lighting model</h2>
+            <h3>Material fields</h3>
+            <p><code>Material</code> is a plain struct; defaults are the book’s values. A zero <code>ambient</code> is not a default here — 0.1 is — and the Day Studies and Night Signals helpers set their own constants.</p>
+            <table>
+              <caption>
+                <code>Material</code>
+                fields
+              </caption>
+              <tbody>
+                <tr>
+                  <th scope="row"><code>color</code> / <code>second</code></th>
+                  <td>Primary and secondary pattern colours, linear RGB (default white / black)</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>pattern</code> / <code>pattern_inverse</code></th>
+                  <td>Pattern selector plus the transform applied to the point before evaluating it</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>ambient</code> / <code>diffuse</code> / <code>specular</code> / <code>shine</code></th>
+                  <td>Default 0.1 / 0.9 / 0.9 / 200</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>mirror</code></th>
+                  <td>Reflection weight 0–1; 0 disables the mirror ray</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>transparency</code> / <code>index</code></th>
+                  <td>Transmission weight and index of refraction (default 0 / 1.0)</td>
+                </tr>
+              </tbody>
+            </table>
+            <table>
+              <caption>
+                Patterns (<code>Pattern</code>)
+              </caption>
+              <tbody>
+                <tr>
+                  <th scope="row">Solid / Wet</th>
+                  <td>Constant colour. Wet is a shading-normal pattern: it perturbs plane normals with <code>noir::ripple</code> for water</td>
+                </tr>
+                <tr>
+                  <th scope="row">Stripe / Gradient</th>
+                  <td>On x: alternating <code>floor(x)</code> / fractional part between colour and second</td>
+                </tr>
+                <tr>
+                  <th scope="row">Ring</th>
+                  <td>Alternating on <code>hypot(x, z).floor()</code></td>
+                </tr>
+                <tr>
+                  <th scope="row">Checker</th>
+                  <td>Alternating on the summed floor of all three coordinates</td>
+                </tr>
+                <tr>
+                  <th scope="row">Planet</th>
+                  <td>Procedural banded emission for the Aphelion study</td>
+                </tr>
+                <tr>
+                  <th scope="row">Coordinates</th>
+                  <td>Returns the point itself as a colour, used with textures</td>
+                </tr>
+              </tbody>
+            </table>
+            <p>Patterns are evaluated in pattern space; textures (below) take precedence when an object carries one.</p>
+            <h3>The integrator’s shading equation</h3>
+            <p>For each point light <code>L</code> with RGB intensity, after a shadow ray toward <code>L</code> survives, the contribution is <code>intensity · (base·diffuse·(n·l) + specular·(reflect(l, n)·view)^shine)</code>, added to <code>base·ambient·intensity</code>. Surfaces lit from behind (n·l &lt; 0) contribute nothing. There is no radiative global illumination on this path — Night Signals fades to horizon haze instead and Day Studies add their own one-bounce estimator (see below).</p>
+            <p>Transmission collects the whole sorted intersection list for the primary ray and walks it with a stack, so the incident and exiting media indices (<code>a/b</code> in Snell’s law) are correct for nested glass. Beyond the critical angle, <code>sin²θt &gt; 1</code> flips the ray into pure reflection (total internal reflection), and when a surface is both mirror and glass, <code>schlick(cosθ, a, b)</code> splits the weight between the reflected and refracted recursion.</p>
+            <h3>Area lights and sampling</h3>
+            <p><code>area::AreaLight</code> is a rectangular emitter defined by a corner, two edge vectors and a cell grid. Each cell casts one diffuse/specular sample ray, and a cheaper visibility sweep (<code>World::visibility</code>) scales the total by the visible fraction. <code>Sampling</code> selects cell centres (hard-ish shadows), a caller-provided deterministic cycle of offsets (banded grid shadows), or a per-surface-point hash (splitmix64) jitter — no global RNG, so renders stay reproducible. The three variants are compared in the <a href="https://github.com/epsilon-records/raykit/blob/master/docs/bonus/README.md">soft-shadow bonus study</a>.</p>
+            <h3>Atmosphere, sky and lens</h3>
+            <p><code>noir::Air</code> gives a scene a horizon/high sky gradient, optional aurora curtains, a sun disk with banded corona, exponential haze on every hit and constant-radiance emissive geometry. Misses sample <code>Air::sky</code> directly, so skybox and atmosphere are the same function family. After tracing, <code>noir::diffuse</code> runs three scales of separable box blur (240, 65 and 19 pixel domains at UHD width) so lamps bloom like lens diffusion before tone mapping. Skyboxes from images use the six-face cube projection in <code>texture::cube</code>.</p>
+            <h3>Day Studies lighting (the second integrator)</h3>
+            <p>
+              The ten daylight studies (<code>src/folio/</code>) deliberately do not use the gallery shading loop. They add a cached one-bounce global estimator: at each visible lighting probe (every four pixels at UHD, every two below 1000 pixels wide) 16 cosine-weighted hemisphere directions are traced (128 for Meridian); escaped rays read a procedural sky, hits return a Lambertian bounce in the surface colour with a sun visibility ray, and depth/normal-filtered probes are bilinearly interpolated. Direct light uses GGX distribution, Smith masking and Schlick reflectance with RGB normal-incidence F0 for metals, and diffuse falls off with metalness. The camera is a thin lens: samples originate on a 3–6 mm disk focused on the target plane with cosine-fourth falloff. This is also the only gallery path exercising UV texture images, CSG scenes and spatial-group partitioning at full scale. Documented limits: reflections skip the diffuse cache, there is no energy-conserving rough integral,
+              no volumetrics, spectral refraction or calibrated sensor response.
+            </p>
+          </section>
+
+          <section class="docsection" id="performance">
+            <h2>Performance and hardware</h2>
+            <p><strong>Today RayKit is a CPU renderer only.</strong> Parallelism is rayon data parallelism over scanlines (and over lighting probes in the Day Studies path), all in double precision through glam. There is no wgpu, Vulkan, Metal or CUDA code anywhere in the repository.</p>
+            <p><strong>A GPU path is planned but not started.</strong> The architecture is deliberately friendly to one — the BVH stores plain AABBs, the integrator is a pure function of <code>(World, Ray)</code>, and object-space transforms are cached — but as of this writing no GPU kernel, device abstraction or compute-shader file exists, and no roadmap date has been committed. Treat any GPU claim about RayKit as future work.</p>
+            <h3>Benchmarks</h3>
+            <p>Two published suites measure launch-to-file time on a shared four-vCPU Intel VM; scripts, raw trials and decoded frames live in <code>benchmarks/</code> and <code>benchmarks/extended/</code> and reproduce with <code>python3 benchmarks/run.py</code> (needs Python, Tachyon and POV-Ray installed for the comparison rows).</p>
+            <table>
+              <caption>
+                Small frames — median ms, 96 × 96, one sample, hard shadows (5 runs after warmup)
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Renderer</th>
+                  <th scope="col">One sphere</th>
+                  <th scope="col">Three spheres</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Python 2021 (Nate’s <code>293eee0</code>)</td>
+                  <td class="num">1,447.57</td>
+                  <td class="num">3,881.10</td>
+                </tr>
+                <tr>
+                  <td>Python corrected</td>
+                  <td class="num">1,263.07</td>
+                  <td class="num">4,312.71</td>
+                </tr>
+                <tr>
+                  <td>RayKit · 1 thread</td>
+                  <td class="num">11.73</td>
+                  <td class="num">21.62</td>
+                </tr>
+                <tr>
+                  <td>RayKit · 4 threads</td>
+                  <td class="num">13.90</td>
+                  <td class="num">23.25</td>
+                </tr>
+                <tr>
+                  <td>Tachyon · 1 thread</td>
+                  <td class="num">4.67</td>
+                  <td class="num">7.30</td>
+                </tr>
+                <tr>
+                  <td>POV-Ray · 1 thread</td>
+                  <td class="num">771.31</td>
+                  <td class="num">715.42</td>
+                </tr>
+              </tbody>
+            </table>
+            <p>All silhouettes matched and RGB differed by at most 1/255. At 1,440 × 1,440 RayKit took a median 1,007 ms on one thread and 569 ms on four, versus 422 ms for Tachyon and 4,099 ms for POV-Ray. On the 4,608-triangle teapot mesh at 96 × 96, the BVH cut one-thread time from 3,743 ms to 64 ms and four-thread time from 973 ms to 35 ms with identical pixels. Startup, file I/O and CPU contention matter at small sizes; these numbers do not predict 4K throughput.</p>
+            <p>For the gallery originals, <a href="https://github.com/epsilon-records/raykit/blob/master/docs/noir.md">the Night Signals table</a> records per-scene render time at 3840 × 2160 with four samples on four logical CPUs: roughly 46–177 seconds of tracing plus about one second of encoding, after scene assembly and BVH build. Criterion micro-benchmarks cover the OBJ parse, linear hit collection, BVH build and BVH traversal: <code>cargo bench --bench trace -- --quick</code>. The CLI itself times every stage: any <code>render</code> or <code>bench</code> run prints <code>setup/build/render/jpeg/total</code>.</p>
+            <h3>Hardware guidance</h3>
+            <p>Any machine that builds Rust works. Memory scales with the frame: 24 bytes per pixel of linear framebuffer plus encoder buffers, so a 4K pass needs roughly 330 MB before JPEG buffers. Threads scale near-linearly for primary-ray workload; <code>--brute</code> and small frames are dominated by startup instead. The Night and Day series were produced on a four-vCPU x86 VM and Apple silicon hosts alike (CI runs Linux, macOS and Windows).</p>
+          </section>
+
+          <section class="docsection" id="api">
+            <h2>API and SDK reference</h2>
+            <p>Three interfaces expose the same engine: the Rust library, the Python SDK, and servers built on the SDK. Everything funnels into <code>preview::render(scene, width, height)</code> for bounded requests, which renders one sample per pixel at depth four with the BVH enabled and validates the JPEG before returning bytes.</p>
+            <h3>Rust library (<code>ray_tracer</code>)</h3>
+            <p>Add the checkout: <code>cargo add --path /path/to/raykit</code> (or <code>cargo install --locked --path . --bin ray-tracer</code> for the CLI). Not published to crates.io yet. The crate is not semver-stable at 0.1.0; expect the API to move. Key surface:</p>
+            <table>
+              <caption>
+                Core types and functions
+              </caption>
+              <tbody>
+                <tr>
+                  <th scope="row"><code>V</code>, <code>M</code>, <code>v()</code></th>
+                  <td>glam <code>DVec3</code>, <code>DMat4</code>, constructor — re-exported everywhere</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>Shape</code>, <code>Triangle</code>, <code>Object</code></th>
+                  <td>Primitives: <code>Shape::Sphere</code>, <code>Plane</code>, <code>Cube</code>, <code>Axial{cone,min,max,closed}</code>, <code>Face(Triangle)</code>; <code>Object::new</code> caches transforms</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>Material</code>, <code>Pattern</code></th>
+                  <td>Fields and patterns as documented above</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>World</code></th>
+                  <td><code>add(shape, m, mat)</code>, <code>insert(bounds::Node)</code>, <code>accelerate()</code>, <code>trace(ray, depth)</code>, <code>hits(ray)</code>, <code>visibility(p, q)</code>; fields <code>objects</code>, <code>lights</code>, <code>emitters</code>, <code>skybox</code>, <code>air</code></td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>Group</code>, <code>bounds::{Node, Bounds, Op}</code></th>
+                  <td>Hierarchy building, chapter-style spatial subdivision and CSG</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>Camera</code></th>
+                  <td><code>ray</code>, <code>pixel_size</code>, <code>render(world, w, h, samples, depth)</code>, <code>render_progress(..., callback)</code>, <code>textured_pixel(...)</code>; <code>view_transform</code> for arbitrary up</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>obj::{load, parse, textured, Model, Face}</code></th>
+                  <td>The OBJ/MTL contract above; <code>Model::group(material)</code> attaches each face once</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>area::{AreaLight, Sampling}</code>, <code>texture::{Projection, Image, Uv, Texture, cube}</code></th>
+                  <td>Emitters and texture sampling; images come from <code>Image::ppm</code> (P3 text)</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>gallery::gallery(name)</code>, <code>noir::scene(name)</code>, <code>noir::diffuse</code>, <code>epsilon::epsilon</code>, <code>teapot(input)</code></th>
+                  <td>Built-in scene constructors returning <code>(World, Camera)</code></td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>jpeg(frame, w, h, quality, gamma, tone)</code>, <code>validate_jpeg</code>, <code>schlick</code></th>
+                  <td>Output stage helpers</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>preview::{scenes, build, render}</code></th>
+                  <td>Stable ids, <code>build</code> for full-size control, bounded in-memory previews (each side 1–512)</td>
+                </tr>
+              </tbody>
+            </table>
+            <pre><code>use ray_tracer::preview;
+let ids: Vec&lt;&amp;str&gt; = preview::scenes().collect();
+let jpeg_bytes = preview::render("sphere", 160, 90)?;</code></pre>
+            <p>Note: the library renders on the caller’s rayon pool and applies no timeout of its own — bounded behaviour comes from the CLI process (<code>preview</code> fixes two threads) and the Python/REST layers.</p>
+            <h3>Python SDK (<code>epsilon-raykit</code>)</h3>
+            <p>Install the CLI on PATH first, then <code>python -m pip install .</code> from the checkout (<code>'.[servers]'</code> adds FastAPI, uvicorn and MCP; <code>'.[test]'</code> adds contract tests). The SDK shells out to the matching trusted <code>ray-tracer preview</code> executable:</p>
+            <pre><code>import raykit
+print(raykit.scenes())
+open("sphere.jpg", "wb").write(raykit.render("sphere", 160, 90))</code></pre>
+            <p>Behaviour and limits: scene ids must come from <code>scenes()</code>; width and height must be 1–512; one render runs at a time per process (a second concurrent call raises <code>RenderError("busy")</code>); each subprocess gets 30 seconds. <code>raykit.RenderError</code> carries the stable codes <code>invalid_request</code>, <code>busy</code>, <code>renderer_unavailable</code> and <code>timeout</code>, shared with the REST layer. The validated <code>Preview</code> pydantic model is exported for server reuse.</p>
+            <h3>REST API (<code>raykit-api</code>)</h3>
+            <p>Loopback FastAPI server on <code>127.0.0.1:8000</code> (uvicorn, up to 16 connections, while the SDK’s single-slot semaphore serialises actual renders), JSON bodies capped at 4 KiB and host header restricted to localhost. The machine-readable contract is <code>docs/openapi.json</code>, served live at <code>/openapi.json</code>.</p>
+            <table>
+              <caption>
+                Endpoints
+              </caption>
+              <tbody>
+                <tr>
+                  <th scope="row"><code>GET /scenes</code></th>
+                  <td><code>["teapot", "epsilon", …]</code> — every previewable id</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>POST /render</code></th>
+                  <td>Body <code>{"scene": str ≤ 64, "width": 1–512, "height": 1–512}</code>; reply <code>image/jpeg</code> bytes</td>
+                </tr>
+              </tbody>
+            </table>
+            <p>Errors are <code>{"error": code}</code>: 413/415/422 for oversized, wrongly typed or invalid requests, 503 for <code>renderer_unavailable</code> or <code>busy</code>, 504 for <code>timeout</code>. Example:</p>
+            <pre><code>curl -f http://127.0.0.1:8000/scenes
+curl -f http://127.0.0.1:8000/render -H 'Content-Type: application/json' \
+  -d '{"scene":"sphere","width":160,"height":90}' -o sphere.jpg</code></pre>
+            <h3>MCP server (<code>raykit-mcp</code>)</h3>
+            <p>stdio transport; only the protocol writes to stdout. Two tools: <code>list_scenes</code> (no arguments, returns the JSON scene array) and <code>render</code> (the <code>Preview</code> JSON schema, returns base64 <code>image/jpeg</code> content). Point your MCP client at <code>raykit-mcp</code> with the CLI installed.</p>
+            <h3>Terminal gallery (<code>raykit-tui</code>)</h3>
+            <p>A line-oriented loop: numbered scene list, width (default 160) and height (default 90), then an exclusive-create write of <code>SCENE-WIDTHxHEIGHT.jpg</code> in the current directory. <code>q</code> quits. Errors print and return to the prompt.</p>
+          </section>
+
+          <section class="docsection" id="examples">
+            <h2>Examples and gallery</h2>
+            <table>
+              <caption>
+                Runnable examples (<code>cargo run --release --example NAME</code
+                >)
+              </caption>
+              <tbody>
+                <tr>
+                  <th scope="row">preview.rs / preview.py</th>
+                  <td>Minimal SDK use: enumerate scenes, write a sphere preview</td>
+                </tr>
+                <tr>
+                  <th scope="row">bonus.rs</th>
+                  <td>Rebuilds the seven <a href="https://github.com/epsilon-records/raykit/tree/master/docs/bonus">bonus chapter</a> studies into a directory (area lights, spatial partitions, CSG, textures, skyboxes)</td>
+                </tr>
+                <tr>
+                  <th scope="row">benchmark.rs</th>
+                  <td>Traces a sphere/triangle scene file of your own</td>
+                </tr>
+                <tr>
+                  <th scope="row">compare.rs</th>
+                  <td>Pairs 1:1 pixel crops from two Day Studies directories into one sheet</td>
+                </tr>
+                <tr>
+                  <th scope="row">contact.rs</th>
+                  <td>Assembles the gallery contact sheet and optional 960/1920 web previews from the UHD originals</td>
+                </tr>
+              </tbody>
+            </table>
+            <p>The gallery at <a href="https://raykit.co/">raykit.co</a> shows all twenty works at 4K. Below: the Night Signals series (hard Phong lighting, procedural atmosphere, area-free point sources plus emissive geometry), then the Day Studies (one-bounce sky lighting, GGX direct, thin-lens depth of field), then chapter studies.</p>
+            <div class="works">
+              <a href="images/noir/last-exit.jpg"
+                ><img width="960" height="540" loading="lazy" src="docs/images/noir/last-exit.jpg" alt="A red coupe waits at the last fuel stop under a striped sunset" />
+                <h3>01 · Last Exit</h3></a
+              >
+              <a href="images/noir/ghost-frequency.jpg"
+                ><img width="960" height="540" loading="lazy" src="docs/images/noir/ghost-frequency.jpg" alt="Twin reels turn above a glowing waveform and a bank of faders" />
+                <h3>02 · Ghost Frequency</h3></a
+              >
+              <a href="images/noir/floodline.jpg"
+                ><img width="960" height="540" loading="lazy" src="docs/images/noir/floodline.jpg" alt="Train headlights cut across the water below the numbered gates" />
+                <h3>03 · Floodline</h3></a
+              >
+              <a href="images/noir/seed-vault.jpg"
+                ><img width="960" height="540" loading="lazy" src="docs/images/noir/seed-vault.jpg" alt="Violet tendrils cradle a green seed behind a glass lens" />
+                <h3>04 · Seed Vault</h3></a
+              >
+              <a href="images/noir/aphelion.jpg"
+                ><img width="960" height="540" loading="lazy" src="docs/images/noir/aphelion.jpg" alt="Blue thrusters light the pad beneath a ringed planet" />
+                <h3>05 · Aphelion</h3></a
+              >
+              <a href="images/noir/spin-cycle.jpg"
+                ><img width="960" height="540" loading="lazy" src="docs/images/noir/spin-cycle.jpg" alt="An abandoned cart catches the blue glow of the washer doors" />
+                <h3>06 · Spin Cycle</h3></a
+              >
+              <a href="images/noir/night-shift.jpg"
+                ><img width="960" height="540" loading="lazy" src="docs/images/noir/night-shift.jpg" alt="Paper lanterns light the empty stools at a late-night noodle counter" />
+                <h3>07 · Night Shift</h3></a
+              >
+              <a href="images/noir/iris-assembly.jpg"
+                ><img width="960" height="540" loading="lazy" src="docs/images/noir/iris-assembly.jpg" alt="Two robotic arms reach toward the pupil of an enormous camera" />
+                <h3>08 · Iris Assembly</h3></a
+              >
+              <a href="images/noir/mirage-club.jpg"
+                ><img width="960" height="540" loading="lazy" src="docs/images/noir/mirage-club.jpg" alt="Striped floats drift through a neon reflection in the hotel pool" />
+                <h3>09 · Mirage Club</h3></a
+              >
+              <a href="images/noir/polar-relay.jpg"
+                ><img width="960" height="540" loading="lazy" src="docs/images/noir/polar-relay.jpg" alt="Red dishes scan the aurora beyond a cabin on the ice" />
+                <h3>10 · Polar Relay</h3></a
+              >
+              <a href="images/folio/blue-divide.jpg"
+                ><img width="960" height="540" loading="lazy" src="docs/images/folio/blue-divide.jpg" alt="Mist settles between ridges at sunrise" />
+                <h3>Blue Divide</h3></a
+              >
+              <a href="images/folio/meridian.jpg"
+                ><img width="960" height="540" loading="lazy" src="docs/images/folio/meridian.jpg" alt="Slatted light crosses a gallery staircase" />
+                <h3>Meridian</h3></a
+              >
+              <a href="images/folio/rosso.jpg"
+                ><img width="960" height="540" loading="lazy" src="docs/images/folio/rosso.jpg" alt="A crimson concept coupe on a polished floor" />
+                <h3>Rosso</h3></a
+              >
+              <a href="images/folio/pressure.jpg"
+                ><img width="960" height="540" loading="lazy" src="docs/images/folio/pressure.jpg" alt="Copper pipes cross a corridor of steel tanks" />
+                <h3>Pressure</h3></a
+              >
+              <a href="images/folio/outer-mark.jpg"
+                ><img width="960" height="540" loading="lazy" src="docs/images/folio/outer-mark.jpg" alt="A white beacon stands on an offshore rock" />
+                <h3>Outer Mark</h3></a
+              >
+              <a href="images/folio/fern-house.jpg"
+                ><img width="960" height="540" loading="lazy" src="docs/images/folio/fern-house.jpg" alt="Greenery fills a pitched garden enclosure" />
+                <h3>Fern House</h3></a
+              >
+              <a href="images/folio/westward.jpg"
+                ><img width="960" height="540" loading="lazy" src="docs/images/folio/westward.jpg" alt="A tower canyon opens into haze" />
+                <h3>Westward</h3></a
+              >
+              <a href="images/folio/bitter-orange.jpg"
+                ><img width="960" height="540" loading="lazy" src="docs/images/folio/bitter-orange.jpg" alt="Three citrus fruits rest on wood" />
+                <h3>Bitter Orange</h3></a
+              >
+              <a href="images/folio/coil.jpg"
+                ><img width="960" height="540" loading="lazy" src="docs/images/folio/coil.jpg" alt="A bronze spiral rises from the plaza" />
+                <h3>Coil</h3></a
+              >
+              <a href="images/folio/trade-winds.jpg"
+                ><img width="960" height="540" loading="lazy" src="docs/images/folio/trade-winds.jpg" alt="Turbines recede into sea mist" />
+                <h3>Trade Winds</h3></a
+              >
+            </div>
+            <h3>Chapter and study references</h3>
+            <div class="cards">
+              <figure>
+                <a href="images/teapot.jpg"><img src="docs/images/teapot.jpg" width="1600" height="800" loading="lazy" alt="Jade ceramic teapot rendered from the CC0 mesh" /></a>
+                <figcaption>teapot — OBJ, smooth normals, hard shadow</figcaption>
+              </figure>
+              <figure>
+                <a href="images/scene.jpg"><img src="docs/images/scene.jpg" width="800" height="400" loading="lazy" alt="The book default world with red, glass and mirror spheres" /></a>
+                <figcaption>scene — default world with glass and mirror</figcaption>
+              </figure>
+              <figure>
+                <a href="images/refractions.jpg"><img src="docs/images/refractions.jpg" width="800" height="400" loading="lazy" alt="Nested hollow glass spheres showing refraction and total internal reflection" /></a>
+                <figcaption>refractions — nested glass and total internal reflection</figcaption>
+              </figure>
+              <figure>
+                <a href="images/cones.jpg"><img src="docs/images/cones.jpg" width="800" height="400" loading="lazy" alt="Zigzagging cones and cylinders in amber and teal" /></a>
+                <figcaption>cones — axial solids and caps</figcaption>
+              </figure>
+              <figure>
+                <img src="docs/bonus/soft.jpg" width="480" height="270" loading="lazy" alt="Wide jittered light with smooth shadows" />
+                <figcaption>bonus — 49 jittered area-light samples soften penumbrae</figcaption>
+              </figure>
+              <figure>
+                <img src="docs/bonus/sky.jpg" width="480" height="270" loading="lazy" alt="Image sphere and mirrored carved cube against a six-image sky" />
+                <figcaption>bonus — image textures and a six-face skybox</figcaption>
+              </figure>
+              <figure>
+                <img src="docs/bonus/lattice.jpg" width="480" height="270" loading="lazy" alt="One thousand spheres in ten layers" />
+                <figcaption>bonus — 1,000 spheres partitioned by spatial subdivision</figcaption>
+              </figure>
+              <figure>
+                <img src="docs/bonus/tea.jpg" width="480" height="270" loading="lazy" alt="Two original teapot meshes on a tabletop" />
+                <figcaption>bonus — CSG with subdivided meshes</figcaption>
+              </figure>
+            </div>
+          </section>
+
+          <section class="docsection" id="testing">
+            <h2>Validation and testing</h2>
+            <p>The native port is verified against the Python original, not just unit-tested. Nine chapter scenes are traced by Rust and compared to linear-raw fixtures in <code>tests/*.rgb</code> generated by <code>python3 tests/reference_pixels.py</code>, at absolute tolerance 1e-8 per channel — independent of JPEG compression. The full layering:</p>
+            <table>
+              <caption>
+                Test layers
+              </caption>
+              <tbody>
+                <tr>
+                  <th scope="row">Book behaviour</th>
+                  <td>288 Behave scenarios in <code>features/</code> against the Python modules (CI), mapped to 284 named Rust checks in <code>src/spec/</code> plus four PPM-only Python checks — index in <a href="https://github.com/epsilon-records/raykit/blob/master/docs/coverage.md">docs/coverage.md</a>, regenerated by <code>python3 tests/spec_coverage.py</code></td>
+                </tr>
+                <tr>
+                  <th scope="row">Pixel parity</th>
+                  <td><code>cargo test --test reference</code> and <code>--test gallery</code> against the <code>.rgb</code> fixtures; <code>tests/noir.rs</code> and <code>tests/bonus.rs</code> check the original series’ composition and indirect light; <code>tests/outlines.rs</code> compares silhouettes</td>
+                </tr>
+                <tr>
+                  <th scope="row">Assets and site</th>
+                  <td><code>tests/assets.rs</code> validates every committed gallery JPEG by decoding it and cross-checks README links; <code>python3 web/check_site.py</code> validates this documentation page and the gallery HTML, then <code>--publish</code> stages exactly the referenced files for Netlify; <code>web/test_gallery.py</code> drives the gallery in Chromium via Playwright</td>
+                </tr>
+                <tr>
+                  <th scope="row">Interfaces</th>
+                  <td><code>tests/interfaces.py</code> runs the wheel, CLI subprocess contract, FastAPI responses, the OpenAPI document and the MCP session end to end</td>
+                </tr>
+                <tr>
+                  <th scope="row">CI</th>
+                  <td>GitHub Actions: <code>rust.yml</code> (fmt, clippy -D warnings, all tests, release build and a smoke render on ubuntu/macos/windows) and <code>python-app.yml</code> (flake8, behave, unittest, coverage cross-check)</td>
+                </tr>
+              </tbody>
+            </table>
+            <p>Run everything locally with <code>cargo fmt --all -- --check</code>, <code>cargo clippy --all-targets --all-features -- -D warnings</code>, <code>cargo test --all-targets</code>, <code>cargo bench --bench trace -- --quick</code>, plus <code>behave</code> and <code>python -m unittest test_obj</code> after <code>pip install behave flake8</code>.</p>
+          </section>
+
+          <section class="docsection" id="contributing">
+            <h2>Contributing</h2>
+            <p>Work happens on branches against <code>master</code>; every change lands through a pull request that keeps both CI workflows green. The repository conventions that PRs are expected to follow:</p>
+            <ul>
+              <li><strong>Format and lint gate.</strong> rustfmt defaults and <code>clippy -D warnings</code> across all targets; Python follows flake8 rules enforced in CI. Run the README command block before opening a PR.</li>
+              <li><strong>Parity is sacred.</strong> Changes to the shared shading path must keep the 1e-8 <code>tests/*.rgb</code> fixtures passing; shading-model experiments belong in new scene modules (like <code>noir</code> and <code>folio</code> did) rather than in the book path.</li>
+              <li><strong>Scenes.</strong> A gallery scene is a builder function returning <code>(World, Camera)</code> plus an id in <code>preview::scenes</code> and dispatch; a series scene also needs entries in <code>TITLES</code>, the index.html cards, the README tables and matching <code>tests/assets.rs</code> pairs. Deterministic rendering is a requirement: no global RNG, sampling patterns must be reproducible.</li>
+              <li><strong>Site.</strong> This page lives at <code>docs/index.html</code> with <code>web/docs.css</code>. Both are validated by <code>web/check_site.py</code> (single h1, meta description, resolvable anchors and files), listed in <code>sitemap.xml</code>, and staged automatically into Netlify’s <code>dist/</code>. Keep the CSP header (no inline scripts or styles) satisfiable: external stylesheets and defer-loaded scripts only.</li>
+              <li><strong>Docs and measurements.</strong> Claims about performance need reproducible scripts and raw trials, matching the <code>benchmarks/</code> layout; documented limitations should be corrected in prose, not removed.</li>
+            </ul>
+            <p>File issues first for anything larger than a fix, and link the issue in the PR. The project is source-available rather than open source — see below — so read the licence before contributing code.</p>
+          </section>
+
+          <section class="docsection" id="license">
+            <h2>Licence and credits</h2>
+            <p>© 2020 Nate Houk. First-party work — Rust sources, Python reference, scenes, rendered images and this documentation — is licensed under the <a href="LICENSE">MIT + NO CLAUDE License 1.0 (MITNC-1.0)</a>, SPDX identifier <code>LicenseRef-MITNC-1.0</code>. It grants MIT-style permissions to everyone except Anthropic, PBC and its affiliates or agents, with notice and flow-down conditions; the custom SPDX identifier is registered in the repository’s packaging metadata. Third-party material keeps its own terms: Behave scenarios and quoted values in <code>features/</code> draw on Jamis Buck’s <cite>The Ray Tracer Challenge</cite>; the bundled Barlow Condensed font is SIL OFL (<code>web/fonts/OFL.txt</code>); <code>files/*.obj</code> meshes are CC0; Cargo and Python dependencies retain their licences. See the README’s licence-scope appendix for the full notice list.</p>
+            <p>RayKit is created and maintained by <strong>Nate Houk</strong> under <a href="https://madebyepsilon.com/">Epsilon</a>. This documentation page was written at Nate’s request — asked by Nate via Pepper Quill.</p>
+            <p>Gallery, source and issue tracker: <a href="https://raykit.co/">raykit.co</a> · <a href="https://github.com/epsilon-records/raykit">github.com/epsilon-records/raykit</a>.</p>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer>© 2020 Nate Houk &nbsp; · &nbsp; Source-available under the <a href="LICENSE">MIT + NO CLAUDE License (MITNC-1.0)</a> &nbsp; · &nbsp; <a href="/">Back to the gallery</a> &nbsp; · &nbsp; <a href="https://madebyepsilon.com/">Made with ❤️ by Epsilon</a></footer>
+  </body>
+</html>

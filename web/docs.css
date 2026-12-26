@@ -1,0 +1,165 @@
+/* Documentation page layout, sharing the gallery's base stylesheet. */
+.docs {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  gap: 56px;
+  align-items: start;
+  padding: 44px 0 8px;
+}
+
+.docs aside nav {
+  position: sticky;
+  top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font: 700 12px/1.5 monospace;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: #ccc;
+}
+
+.docs aside nav a {
+  text-decoration: none;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.docs aside nav a:hover {
+  color: var(--accent);
+}
+
+.docs h1 span {
+  color: var(--accent);
+}
+
+.docs p {
+  max-width: 74ch;
+}
+
+.docsection {
+  border-top: 1px solid var(--rule);
+  padding-top: 40px;
+  margin-top: 48px;
+}
+
+.docsection h2 {
+  font-size: clamp(28px, 3.4vw, 52px);
+}
+
+.docsection h3 {
+  font-size: clamp(20px, 2vw, 30px);
+  margin: 34px 0 10px;
+}
+
+.docs table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 15px;
+  color: #bbbabe;
+  margin: 18px 0;
+}
+
+.docs th,
+.docs td {
+  border: 1px solid var(--rule);
+  padding: 9px 12px;
+  vertical-align: top;
+}
+
+.docs thead th {
+  color: #f6f3eb;
+}
+
+.docs tbody > tr > th {
+  color: #f6f3eb;
+  white-space: nowrap;
+}
+
+.docs caption {
+  caption-side: bottom;
+  text-align: left;
+  color: #77756f;
+  font-size: 13px;
+  padding-top: 6px;
+}
+
+.docs td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.docs pre code {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.docs li {
+  margin: 6px 0;
+  color: #bbbabe;
+}
+
+.docs li code,
+.docs p code,
+.docs td code {
+  background: #212125;
+  color: #fed2bd;
+  padding: 2px 6px;
+  font: 13px monospace;
+}
+
+.docs figure {
+  margin: 26px 0;
+}
+
+.docs figure img {
+  border: 1px solid var(--rule);
+}
+
+.docs figcaption {
+  color: #77756f;
+  font-size: 14px;
+  padding-top: 10px;
+}
+
+.docs .works {
+  margin: 30px 0;
+}
+
+.docs .cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 30px;
+  margin: 26px 0;
+}
+
+.docs .cards figure {
+  margin: 0;
+}
+
+.docs .cards img {
+  border: 1px solid var(--rule);
+}
+
+@media (width <= 1050px) {
+  .docs {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .docs aside nav {
+    position: static;
+    flex-flow: row wrap;
+    gap: 4px 22px;
+  }
+
+  .docs aside nav a {
+    border-bottom: 0;
+  }
+
+  .docs .cards {
+    grid-template-columns: 1fr;
+  }
+}

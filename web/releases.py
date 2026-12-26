@@ -34,7 +34,9 @@ PAGE = """<!doctype html>
     <main class="notes">
 {notes}
     </main>
-    <footer><a href="/">Back to RayKit</a></footer>
+    <footer>
+      <a href="/">Back to RayKit</a> &nbsp; · &nbsp; <a href="https://epsilon.fail" target="_blank" rel="noopener" aria-label="System status (opens in new tab)">System status</a>
+    </footer>
   </body>
 </html>
 """
